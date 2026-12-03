@@ -58,3 +58,28 @@ source and output hashes and explicit safety assertions.
   virtual machine and on supported hardware before release.
 - Do not upload a user-provided Windows ISO or its extracted contents to GitHub
   Actions, releases, or public artifact storage. Keep the ISO local.
+
+
+## Build on GitHub Actions (recommended)
+
+The manual workflow is `.github/workflows/joynexa-iso-builder.yml`. It runs on a GitHub-hosted Linux runner, so your personal PC does not perform ISO extraction or mastering.
+
+Because the Joynexa repository is public, the workflow never uploads a plaintext Windows ISO. Before using it:
+
+1. Open GitHub **Settings → Secrets and variables → Actions** for this repository.
+2. Add the repository secret `JOYNEXA_ISO_ARTIFACT_PASSWORD` with a randomly generated password of at least 24 characters. Keep it private.
+3. Open **Actions → Joynexa ISO Builder → Run workflow**.
+4. Choose the edition, paste a direct HTTPS ISO download URL hosted on `microsoft.com`, and enter the official 64-character SHA-256.
+5. Download the encrypted artifact within 24 hours.
+
+The artifact is AES-256-CBC encrypted with PBKDF2 before GitHub stores it. Only encrypted bytes are uploaded; the source and plaintext ISO are removed from the runner. Do not share the password or encrypted artifact publicly. GitHub Actions logs must not be used to publish Microsoft media.
+
+Decrypt on a trusted computer with OpenSSL (replace the filename):
+
+```bash
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 250000 \
+  -in Joynexa-modern-ISO-ENCRYPTED.iso.enc \
+  -out Joynexa-Modern.iso
+```
+
+The decryption password is the repository secret you configured. This workflow has not been run with a real Windows ISO yet. Actual ISO generation and boot testing remain pending until a valid official URL and matching checksum are supplied at dispatch time.
