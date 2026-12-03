@@ -11,6 +11,7 @@ HARDWARE_REPORT = ROOT / "tools/windows/payloads/Get-JoynexaHardwareReport.ps1"
 RECOVERY = ROOT / "tools/windows/payloads/Test-JoynexaRecovery.ps1"
 RUNTIME = ROOT / "tools/windows/payloads/Start-JoynexaRuntime.ps1"
 GUI = ROOT / "tools/windows/payloads/Start-JoynexaInstallerGUI.ps1"
+THEME = ROOT / "tools/windows/payloads/Apply-JoynexaTheme.ps1"
 EDITIONS = ("core", "play", "productivity", "modern", "retro", "legacy")
 NS = "urn:schemas-microsoft-com:unattend"
 ET.register_namespace("", NS)
@@ -78,6 +79,9 @@ public static class JoynexaDesktop {
 }
 '@
 [void][JoynexaDesktop]::SystemParametersInfo(20,0,$wallpaper,3)
+$themeScript = Join-Path $root 'Apply-JoynexaTheme.ps1'
+if (-not (Test-Path -LiteralPath $themeScript -PathType Leaf)) { throw 'Joynexa theme applier is missing.' }
+& $themeScript -ManifestPath $manifestPath
 Write-Host "Joynexa $edition personalization applied to the current user."
 Write-Host "No Windows system files, services, activation, or security settings were changed."
 '''
@@ -120,19 +124,20 @@ def build(edition: str, output: pathlib.Path, profiles: dict) -> None:
       z.write(RECOVERY, "Test-JoynexaRecovery.ps1")
       z.write(RUNTIME, "Start-JoynexaRuntime.ps1")
       z.write(GUI, "Start-JoynexaInstallerGUI.ps1")
+      z.write(THEME, "Apply-JoynexaTheme.ps1")
       z.writestr("README.txt",f"""{item['name']} setup kit
 
 1. Extract this archive.
 2. Use unattend.xml only as an optional Windows Setup answer file. It sets a computer name; Windows OOBE remains interactive.
 3. Complete Windows setup and all account, privacy, and licensing prompts yourself.
-4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\\n5. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\\n6. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\\n7. Use -Action Personalize, -Action Balanced, -Action Performance, or -Action Restore as needed.
+4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\\n5. The first-boot script also applies the edition accent color, dark mode, and transparency to the current user.\n6. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\\n7. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\\n8. Use -Action Personalize, -Action Balanced, -Action Performance, or -Action Restore as needed.
 
 This is not Windows installation media and contains no Windows payload or license.
 It does not bypass hardware requirements, activate Windows, create accounts, disable security, or alter protected system files.
 """)
     with zipfile.ZipFile(output) as z:
       assert z.testzip() is None
-      assert set(z.namelist())=={"joynexa-setup.json","unattend.xml","Start-JoynexaFirstBoot.ps1","Install-Joynexa.ps1","Optimize-Joynexa.ps1","Get-JoynexaHardwareReport.ps1","Test-JoynexaRecovery.ps1","Start-JoynexaRuntime.ps1","Start-JoynexaInstallerGUI.ps1","README.txt"}
+      assert set(z.namelist())=={"joynexa-setup.json","unattend.xml","Start-JoynexaFirstBoot.ps1","Install-Joynexa.ps1","Optimize-Joynexa.ps1","Get-JoynexaHardwareReport.ps1","Test-JoynexaRecovery.ps1","Start-JoynexaRuntime.ps1","Start-JoynexaInstallerGUI.ps1","Apply-JoynexaTheme.ps1","README.txt"}
 
 def self_test(profiles: dict) -> None:
   xml=make_unattend()
@@ -147,6 +152,9 @@ def self_test(profiles: dict) -> None:
   runtime=RUNTIME.read_text(encoding="utf-8")
   gui=GUI.read_text(encoding="utf-8")
   assert "System.Windows.Forms" in gui and "Get-CimInstance" in gui
+  theme=THEME.read_text(encoding="utf-8")
+  assert "HKCU:" in theme and "ColorizationColor" in theme and "HKLM:" not in theme
+  assert "EnableTransparency" in theme and "SystemUsesLightTheme" in theme
   assert "joynexa-setup.json" in gui and "Install-Joynexa.ps1" in gui
   assert "HKLM:" not in gui and "Set-Service" not in gui and "BypassTPMCheck" not in gui
   assert "ReadOnly=$true" in recovery and "Set-Service" not in recovery and "Stop-Service" not in recovery
