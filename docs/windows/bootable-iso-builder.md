@@ -68,9 +68,10 @@ Because the Joynexa repository is public, the workflow never uploads a plaintext
 
 1. Open GitHub **Settings → Secrets and variables → Actions** for this repository.
 2. Add the repository secret `JOYNEXA_ISO_ARTIFACT_PASSWORD` with a randomly generated password of at least 24 characters. Keep it private.
-3. Open **Actions → Joynexa ISO Builder → Run workflow**.
-4. Choose the edition, paste a direct HTTPS ISO download URL hosted on `microsoft.com`, and enter the official 64-character SHA-256.
-5. Download the encrypted artifact within 24 hours and extract its ZIP; inside is `Joynexa-<edition>.iso.gpg`.
+3. Add `JOYNEXA_ISO_SOURCE_URL` as another repository secret containing the direct HTTPS download URL from Microsoft. Keeping it secret avoids exposing temporary signed URLs in this public repository's workflow inputs.
+4. Open **Actions → Joynexa ISO Builder → Run workflow**.
+5. Choose the edition and enter the official 64-character SHA-256 for the exact ISO at the secret URL.
+6. Download the encrypted artifact within 24 hours and extract its ZIP; inside is `Joynexa-<edition>.iso.gpg`.
 
 The artifact is OpenPGP-encrypted with AES-256 and a strong passphrase-derived key before GitHub stores it. Only encrypted bytes are uploaded; the source and plaintext ISO are removed from the runner. Do not share the password or encrypted artifact publicly. GitHub Actions logs must not be used to publish Microsoft media.
 
