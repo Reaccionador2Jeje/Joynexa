@@ -93,10 +93,15 @@ jobs:
               raise SystemExit("Source must be HTTPS on microsoft.com or a subdomain.")
           PY
 
+      - name: Free runner disk space for ISO mastering
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet /usr/local/share/chromium /usr/local/share/powershell
+          df -h /
+
       - name: Install ISO tooling
         run: |
           sudo apt-get update
-          sudo apt-get install -y xorriso openssl
+          sudo apt-get install -y xorriso gnupg
 
       - name: Validate builder and setup engine
         run: |
@@ -153,7 +158,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Joynexa-${{ inputs.edition }}-ISO-ENCRYPTED
-          path: ${{ runner.temp }}/Joynexa-${{ inputs.edition }}.iso.enc
+          path: ${{ runner.temp }}/Joynexa-${{ inputs.edition }}.iso.gpg
           if-no-files-found: error
           retention-days: 1
 
@@ -163,5 +168,5 @@ jobs:
           EDITION: ${{ inputs.edition }}
         run: |
           echo "Built Joynexa $EDITION ISO on GitHub-hosted Linux."
-          echo "Only AES-256 encrypted ISO bytes are stored as an Actions artifact."
+          echo "Only GPG/AES-256 encrypted ISO bytes are stored as an Actions artifact."
           echo "Plaintext source and output ISO were removed from the runner."
