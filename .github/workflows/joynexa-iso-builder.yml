@@ -147,12 +147,13 @@ jobs:
           ENCRYPTION_PASSWORD: ${{ secrets.JOYNEXA_ISO_ARTIFACT_PASSWORD }}
           EDITION: ${{ inputs.edition }}
         run: |
-          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 250000 \
-            -pass env:ENCRYPTION_PASSWORD \
-            -in "$RUNNER_TEMP/Joynexa-${EDITION^}.iso" \
-            -out "$RUNNER_TEMP/Joynexa-${EDITION^}.iso.enc"
+          printf '%s' "$ENCRYPTION_PASSWORD" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            --s2k-digest-algo SHA512 --s2k-mode 3 --s2k-count 65011712 \
+            --output "$RUNNER_TEMP/Joynexa-${EDITION^}.iso.gpg" \
+            "$RUNNER_TEMP/Joynexa-${EDITION^}.iso"
           rm -f "$RUNNER_TEMP/Joynexa-${EDITION^}.iso"
-          test -s "$RUNNER_TEMP/Joynexa-${EDITION^}.iso.enc"
+          test -s "$RUNNER_TEMP/Joynexa-${EDITION^}.iso.gpg"
 
       - name: Upload encrypted ISO artifact (24 hours)
         uses: actions/upload-artifact@v4
