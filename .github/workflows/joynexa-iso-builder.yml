@@ -1,0 +1,140 @@
+name: Joynexa ISO Builder
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: Joynexa edition to package
+        type: choice
+        required: true
+        options: [core, play, productivity, modern, retro, legacy]
+      source_iso_url:
+        description: Direct HTTPS download URL for your Microsoft-provided Windows ISO
+        type: string
+        required: true
+      expected_sha256:
+        description: Official SHA-256 checksum of that exact Windows ISO
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: joynexa-iso-build
+  cancel-in-progress: false
+
+jobs:
+  build-iso:
+    name: Build encrypted ISO
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out Joynexa
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Require artifact encryption secret
+        shell: bash
+        env:
+          ENCRYPTION_PASSWORD: \${{ secrets.JOYNEXA_ISO_ARTIFACT_PASSWORD }}
+        run: |
+          if [ -z "$ENCRYPTION_PASSWORD" ]; then
+            echo "::error::Add JOYNEXA_ISO_ARTIFACT_PASSWORD in repository Actions secrets."
+            exit 1
+          fi
+          if [ "\${#ENCRYPTION_PASSWORD}" -lt 24 ]; then
+            echo "::error::Encryption secret must be at least 24 characters."
+            exit 1
+          fi
+
+      - name: Validate Microsoft download URL
+        shell: bash
+        env:
+          SOURCE_ISO_URL: \${{ inputs.source_iso_url }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          url = urlparse(os.environ["SOURCE_ISO_URL"])
+          host = (url.hostname or "").lower()
+          if url.scheme != "https" or not (host == "microsoft.com" or host.endswith(".microsoft.com")):
+              raise SystemExit("Source must be HTTPS on microsoft.com or a subdomain.")
+          PY
+
+      - name: Install ISO tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso openssl
+
+      - name: Validate builder and setup engine
+        run: |
+          python tools/windows/joynexa-iso-builder.py --self-test
+          python tools/windows/joynexa-setup-engine.py --check
+          python tools/windows/joynexa-setup-engine.py --self-test
+
+      - name: Download and verify official Windows media
+        shell: bash
+        env:
+          SOURCE_ISO_URL: \${{ inputs.source_iso_url }}
+          EXPECTED_SHA256: \${{ inputs.expected_sha256 }}
+        run: |
+          if ! [[ "$EXPECTED_SHA256" =~ ^[A-Fa-f0-9]{64}$ ]]; then
+            echo "::error::Expected SHA-256 must be exactly 64 hexadecimal characters."
+            exit 1
+          fi
+          curl --fail --location --retry 3 --retry-delay 5 \
+            "$SOURCE_ISO_URL" --output "$RUNNER_TEMP/windows-source.iso"
+          ACTUAL_SHA256="$(sha256sum "$RUNNER_TEMP/windows-source.iso" | awk '{print toupper($1)}')"
+          if [ "$ACTUAL_SHA256" != "\${EXPECTED_SHA256^^}" ]; then
+            echo "::error::Downloaded ISO checksum mismatch."
+            exit 1
+          fi
+          echo "Source ISO checksum verified."
+
+      - name: Build selected edition ISO
+        shell: bash
+        env:
+          EDITION: \${{ inputs.edition }}
+          EXPECTED_SHA256: \${{ inputs.expected_sha256 }}
+        run: |
+          python tools/windows/joynexa-iso-builder.py \
+            --source-iso "$RUNNER_TEMP/windows-source.iso" \
+            --edition "$EDITION" \
+            --expected-sha256 "$EXPECTED_SHA256" \
+            --output "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso"
+          rm -f "$RUNNER_TEMP/windows-source.iso"
+
+      - name: Encrypt ISO before artifact storage
+        shell: bash
+        env:
+          ENCRYPTION_PASSWORD: \${{ secrets.JOYNEXA_ISO_ARTIFACT_PASSWORD }}
+          EDITION: \${{ inputs.edition }}
+        run: |
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 250000 \
+            -pass env:ENCRYPTION_PASSWORD \
+            -in "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso" \
+            -out "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso.enc"
+          rm -f "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso"
+          test -s "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso.enc"
+
+      - name: Upload encrypted ISO artifact (24 hours)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Joynexa-\${{ inputs.edition }}-ISO-ENCRYPTED
+          path: \${{ runner.temp }}/Joynexa-\${{ inputs.edition }}.iso.enc
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Report result
+        shell: bash
+        env:
+          EDITION: \${{ inputs.edition }}
+        run: |
+          echo "Built Joynexa $EDITION ISO on GitHub-hosted Linux."
+          echo "Only AES-256 encrypted ISO bytes are stored as an Actions artifact."
+          echo "Plaintext source and output ISO were removed from the runner."
