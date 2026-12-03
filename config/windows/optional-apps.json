@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "product": "Joynexa Windows Optional Applications",
+  "package_manager": "winget",
+  "policy": {
+    "opt_in_only": true,
+    "source": "winget",
+    "only_catalog_packages": true,
+    "no_windows_component_removal": true,
+    "no_elevation_requested_by_manager": true,
+    "installation_scope": "current_user_when_supported_by_package",
+    "uninstall_scope": "catalog_packages_only",
+    "note": "Package install and uninstall behavior is defined by each WinGet package manifest. Review publisher and installer prompts before proceeding."
+  },
+  "applications": [
+    {
+      "id": "mozilla.firefox",
+      "name": "Firefox",
+      "publisher": "Mozilla",
+      "category": "browser",
+      "editions": [
+        "core",
+        "play",
+        "productivity",
+        "modern",
+        "retro"
+      ],
+      "description": "Web browser"
+    },
+    {
+      "id": "videolan.vlc",
+      "name": "VLC media player",
+      "publisher": "VideoLAN",
+      "category": "media",
+      "editions": [
+        "core",
+        "play",
+        "productivity",
+        "modern",
+        "retro"
+      ],
+      "description": "Media player"
+    },
+    {
+      "id": "7zip.7zip",
+      "name": "7-Zip",
+      "publisher": "Igor Pavlov",
+      "category": "utility",
+      "editions": [
+        "core",
+        "play",
+        "productivity",
+        "modern",
+        "retro"
+      ],
+      "description": "Archive utility"
+    },
+    {
+      "id": "libreoffice.libreoffice",
+      "name": "LibreOffice",
+      "publisher": "The Document Foundation",
+      "category": "productivity",
+      "editions": [
+        "core",
+        "productivity",
+        "modern",
+        "retro"
+      ],
+      "description": "Office suite"
+    },
+    {
+      "id": "videolan.vlc",
+      "name": "VLC media player",
+      "publisher": "VideoLAN",
+      "category": "media",
+      "editions": [
+        "core",
+        "play",
+        "productivity",
+        "modern",
+        "retro"
+      ],
+      "description": "Media player"
+    }
+  ],
+  "edition_defaults": {
+    "core": [
+      "mozilla.firefox",
+      "7zip.7zip"
+    ],
+    "play": [
+      "mozilla.firefox",
+      "7zip.7zip",
+      "videolan.vlc"
+    ],
+    "productivity": [
+      "mozilla.firefox",
+      "7zip.7zip",
+      "libreoffice.libreoffice"
+    ],
+    "modern": [
+      "mozilla.firefox",
+      "7zip.7zip"
+    ],
+    "retro": [
+      "mozilla.firefox",
+      "7zip.7zip"
+    ],
+    "legacy": []
+  }
+}
