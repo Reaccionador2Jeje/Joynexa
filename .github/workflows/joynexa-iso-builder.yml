@@ -18,10 +18,6 @@ on:
         type: choice
         required: true
         options: [core, play, productivity, modern, retro, legacy]
-      source_iso_url:
-        description: Direct HTTPS download URL for your Microsoft-provided Windows ISO
-        type: string
-        required: true
       expected_sha256:
         description: Official SHA-256 checksum of that exact Windows ISO
         type: string
@@ -69,7 +65,12 @@ jobs:
         shell: bash
         env:
           ENCRYPTION_PASSWORD: ${{ secrets.JOYNEXA_ISO_ARTIFACT_PASSWORD }}
+          SOURCE_ISO_URL: ${{ secrets.JOYNEXA_ISO_SOURCE_URL }}
         run: |
+          if [ -z "$SOURCE_ISO_URL" ]; then
+            echo "::error::Add JOYNEXA_ISO_SOURCE_URL as a repository Actions secret."
+            exit 1
+          fi
           if [ -z "$ENCRYPTION_PASSWORD" ]; then
             echo "::error::Add JOYNEXA_ISO_ARTIFACT_PASSWORD in repository Actions secrets."
             exit 1
@@ -82,7 +83,7 @@ jobs:
       - name: Validate Microsoft download URL
         shell: bash
         env:
-          SOURCE_ISO_URL: ${{ inputs.source_iso_url }}
+          SOURCE_ISO_URL: ${{ secrets.JOYNEXA_ISO_SOURCE_URL }}
         run: |
           python - <<'PY'
           import os
