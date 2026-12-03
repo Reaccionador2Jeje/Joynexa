@@ -46,6 +46,31 @@ jobs:
           python tools/windows/joynexa-setup-engine.py --self-test
           python -m py_compile tools/windows/joynexa-iso-builder.py tools/windows/joynexa-setup-engine.py
 
+      - name: Exercise ISO mastering with a synthetic non-Windows fixture
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso
+          TREE="$RUNNER_TEMP/iso-fixture"
+          mkdir -p "$TREE/boot" "$TREE/efi/microsoft/boot"
+          dd if=/dev/zero of="$TREE/boot/etfsboot.com" bs=4096 count=1 status=none
+          dd if=/dev/zero of="$TREE/efi/microsoft/boot/efisys.bin" bs=4096 count=1 status=none
+          xorriso -as mkisofs -o "$RUNNER_TEMP/fixture.iso" -V JOYNEXA_FIXTURE \
+            -b boot/etfsboot.com -no-emul-boot -boot-load-size 8 \
+            -c boot/boot.cat -eltorito-alt-boot \
+            -e efi/microsoft/boot/efisys.bin -no-emul-boot \
+            -isohybrid-gpt-basdat "$TREE"
+          FIXTURE_SHA="$(sha256sum "$RUNNER_TEMP/fixture.iso" | awk '{print $1}')"
+          for EDITION in core play productivity modern retro legacy; do
+            python tools/windows/joynexa-iso-builder.py \
+              --source-iso "$RUNNER_TEMP/fixture.iso" \
+              --edition "$EDITION" \
+              --expected-sha256 "$FIXTURE_SHA" \
+              --output "$RUNNER_TEMP/Joynexa-$EDITION-fixture.iso"
+            test -s "$RUNNER_TEMP/Joynexa-$EDITION-fixture.iso"
+            python -m json.tool "$RUNNER_TEMP/Joynexa-$EDITION-fixture.iso.json" > /dev/null
+          done
+
   build-iso:
     if: github.event_name == 'workflow_dispatch'
     needs: validate-builder
@@ -113,7 +138,7 @@ jobs:
       - name: Download and verify official Windows media
         shell: bash
         env:
-          SOURCE_ISO_URL: ${{ inputs.source_iso_url }}
+          SOURCE_ISO_URL: ${{ secrets.JOYNEXA_ISO_SOURCE_URL }}
           EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
         run: |
           if ! [[ "$EXPECTED_SHA256" =~ ^[A-Fa-f0-9]{64}$ ]]; then
