@@ -49,8 +49,12 @@ jobs:
         run: |
           python tools/windows/joynexa-driver-catalog.py --check
           python tools/windows/joynexa-driver-catalog.py --self-test
+      - name: Validate bootable ISO builder
+        run: |
+          python tools/windows/joynexa-iso-builder.py --self-test
+          python -m py_compile tools/windows/joynexa-iso-builder.py
       - name: Compile Python tools
-        run: python -m py_compile tools/validate-editions.py tools/linux/joynexa-audit.py tools/validate-hardware-report.py tools/validate-requirements.py tools/windows/joynexa-modern-build-planner.py tools/windows/joynexa-driver-catalog.py
+        run: python -m py_compile tools/validate-editions.py tools/linux/joynexa-audit.py tools/validate-hardware-report.py tools/validate-requirements.py tools/windows/joynexa-modern-build-planner.py tools/windows/joynexa-driver-catalog.py tools/windows/joynexa-iso-builder.py
       - name: Generate and validate privacy-safe hardware report
         run: |
           python tools/linux/joynexa-audit.py > "$RUNNER_TEMP/joynexa-hardware-report.json"
