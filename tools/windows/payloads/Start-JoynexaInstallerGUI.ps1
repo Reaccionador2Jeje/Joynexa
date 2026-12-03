@@ -53,8 +53,11 @@ $form.Controls.Add($status)
 $diagnose = New-Object System.Windows.Forms.Button
 $diagnose.Text = 'Refresh hardware'; $diagnose.Location = New-Object System.Drawing.Point(32,455); $diagnose.Size = New-Object System.Drawing.Size(170,38)
 $form.Controls.Add($diagnose)
+$appsButton = New-Object System.Windows.Forms.Button
+$appsButton.Text = 'Optional apps'; $appsButton.Location = New-Object System.Drawing.Point(220,455); $appsButton.Size = New-Object System.Drawing.Size(150,38)
+$form.Controls.Add($appsButton)
 $apply = New-Object System.Windows.Forms.Button
-$apply.Text = 'Apply Joynexa appearance'; $apply.Location = New-Object System.Drawing.Point(390,455); $apply.Size = New-Object System.Drawing.Size(232,38)
+$apply.Text = 'Apply appearance'; $apply.Location = New-Object System.Drawing.Point(390,455); $apply.Size = New-Object System.Drawing.Size(232,38)
 $apply.BackColor = [System.Drawing.Color]::FromArgb(39,133,128); $apply.ForeColor = [System.Drawing.Color]::White
 $form.Controls.Add($apply)
 $refreshHardware = {
@@ -80,6 +83,17 @@ $refreshHardware = {
     } catch { $hardware.Text = "Hardware inventory unavailable: $($_.Exception.Message)" }
 }
 $diagnose.Add_Click($refreshHardware)
+$appsButton.Add_Click({
+    $appsGui = Join-Path $root 'Manage-JoynexaAppsGUI.ps1'
+    if (-not (Test-Path -LiteralPath $appsGui -PathType Leaf)) {
+        [System.Windows.Forms.MessageBox]::Show('The optional-apps graphical manager is missing.','Joynexa',[System.Windows.Forms.MessageBoxButtons]::OK,[System.Windows.Forms.MessageBoxIcon]::Warning) | Out-Null
+        return
+    }
+    try {
+        $powershell = Join-Path $env:SystemRoot 'System32\\WindowsPowerShell\\v1.0\\powershell.exe'
+        Start-Process -FilePath $powershell -ArgumentList @('-NoProfile','-ExecutionPolicy','RemoteSigned','-File',('"{0}"' -f $appsGui),'-Edition',[string]$manifest.edition) | Out-Null
+    } catch { [System.Windows.Forms.MessageBox]::Show($_.Exception.Message,'Joynexa error') | Out-Null }
+})
 $apply.Add_Click({
     $message = "Apply $($manifest.edition_name) visual personalization to the current Windows user?" + [Environment]::NewLine + [Environment]::NewLine +
       'This does not install Windows or change activation, accounts, services, security, updates, drivers, or protected system files.'
