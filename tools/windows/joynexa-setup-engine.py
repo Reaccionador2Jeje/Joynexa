@@ -159,6 +159,9 @@ def self_test(profiles: dict) -> None:
   assert "Apply-JoynexaTheme.ps1" in FIRST_BOOT
   installer=INSTALLER.read_text(encoding="utf-8")
   assert "Type YES to continue" in installer and "interactive" in installer
+  assert "Open the optional applications catalog now?" in installer
+  assert "Manage-JoynexaAppsGUI.ps1" in installer and "Start-Process" in installer
+  assert "No applications have been installed" in installer
   recovery=RECOVERY.read_text(encoding="utf-8")
   performance=PERFORMANCE.read_text(encoding="utf-8")
   app_manager=APP_MANAGER.read_text(encoding="utf-8")
