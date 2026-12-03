@@ -69,18 +69,15 @@
       "description": "Office suite"
     },
     {
-      "id": "videolan.vlc",
-      "name": "VLC media player",
-      "publisher": "VideoLAN",
-      "category": "media",
+      "id": "Microsoft.VisualStudioCode",
+      "name": "Visual Studio Code",
+      "publisher": "Microsoft",
+      "category": "development",
       "editions": [
-        "core",
-        "play",
         "productivity",
-        "modern",
-        "retro"
+        "modern"
       ],
-      "description": "Media player"
+      "description": "Code editor"
     }
   ],
   "edition_defaults": {
@@ -96,11 +93,13 @@
     "productivity": [
       "mozilla.firefox",
       "7zip.7zip",
-      "libreoffice.libreoffice"
+      "libreoffice.libreoffice",
+      "Microsoft.VisualStudioCode"
     ],
     "modern": [
       "mozilla.firefox",
-      "7zip.7zip"
+      "7zip.7zip",
+      "Microsoft.VisualStudioCode"
     ],
     "retro": [
       "mozilla.firefox",
