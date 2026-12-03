@@ -52,9 +52,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xorriso
           TREE="$RUNNER_TEMP/iso-fixture"
-          mkdir -p "$TREE/boot" "$TREE/efi/microsoft/boot"
+          mkdir -p "$TREE/boot" "$TREE/efi/microsoft/boot" "$TREE/EFI/BOOT"
           dd if=/dev/zero of="$TREE/boot/etfsboot.com" bs=4096 count=1 status=none
           dd if=/dev/zero of="$TREE/efi/microsoft/boot/efisys.bin" bs=4096 count=1 status=none
+          dd if=/dev/zero of="$TREE/EFI/BOOT/BOOTX64.EFI" bs=4096 count=1 status=none
           xorriso -as mkisofs -o "$RUNNER_TEMP/fixture.iso" -V JOYNEXA_FIXTURE \
             -b boot/etfsboot.com -no-emul-boot -boot-load-size 8 \
             -c boot/boot.cat -eltorito-alt-boot \
