@@ -90,7 +90,7 @@ $appsButton.Add_Click({
         return
     }
     try {
-        $powershell = Join-Path $env:SystemRoot 'System32\\WindowsPowerShell\\v1.0\\powershell.exe'
+        $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
         Start-Process -FilePath $powershell -ArgumentList @('-NoProfile','-ExecutionPolicy','RemoteSigned','-File',('"{0}"' -f $appsGui),'-Edition',[string]$manifest.edition) | Out-Null
     } catch { [System.Windows.Forms.MessageBox]::Show($_.Exception.Message,'Joynexa error') | Out-Null }
 })
