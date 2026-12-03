@@ -14,6 +14,7 @@ APP_MANAGER = ROOT / "tools/windows/payloads/Manage-JoynexaApps.ps1"
 APP_CATALOG = ROOT / "config/windows/optional-apps.json"
 RUNTIME = ROOT / "tools/windows/payloads/Start-JoynexaRuntime.ps1"
 GUI = ROOT / "tools/windows/payloads/Start-JoynexaInstallerGUI.ps1"
+APP_GUI = ROOT / "tools/windows/payloads/Manage-JoynexaAppsGUI.ps1"
 THEME = ROOT / "tools/windows/payloads/Apply-JoynexaTheme.ps1"
 EDITIONS = ("core", "play", "productivity", "modern", "retro", "legacy")
 NS = "urn:schemas-microsoft-com:unattend"
@@ -128,6 +129,7 @@ def build(edition: str, output: pathlib.Path, profiles: dict) -> None:
       z.write(RECOVERY, "Test-JoynexaRecovery.ps1")
       z.write(PERFORMANCE, "Get-JoynexaPerformanceSnapshot.ps1")
       z.write(APP_MANAGER, "Manage-JoynexaApps.ps1")
+      z.write(APP_GUI, "Manage-JoynexaAppsGUI.ps1")
       z.write(APP_CATALOG, "optional-apps.json")
       z.write(RUNTIME, "Start-JoynexaRuntime.ps1")
       z.write(GUI, "Start-JoynexaInstallerGUI.ps1")
@@ -137,14 +139,15 @@ def build(edition: str, output: pathlib.Path, profiles: dict) -> None:
 1. Extract this archive.
 2. Use unattend.xml only as an optional Windows Setup answer file. It sets a computer name; Windows OOBE remains interactive.
 3. Complete Windows setup and all account, privacy, and licensing prompts yourself.
-4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\n5. The first-boot script also applies the edition accent color, dark mode, and transparency to the current user.\n6. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\n7. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\n8. Run Get-JoynexaPerformanceSnapshot.ps1 before and after changes to record read-only performance snapshots. Compare only the same machine and Windows build.\n9. For the lightweight profile, run: powershell -NoProfile -File .\\Start-JoynexaRuntime.ps1 -Action Light\n10. Optional apps: run .\\Manage-JoynexaApps.ps1 -Mode List -Edition {edition}\n11. View recommendations with -Mode Recommended. Install or uninstall a catalog app explicitly with -Mode Install or -Mode Uninstall and -AppId.\n12. Optional: use -Action Balanced, -Action Performance, or -Action Restore as needed.
+4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\n5. The first-boot script also applies the edition accent color, dark mode, and transparency to the current user.\n6. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\n7. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\n8. Run Get-JoynexaPerformanceSnapshot.ps1 before and after changes to record read-only performance snapshots. Compare only the same machine and Windows build.\n9. For the lightweight profile, run: powershell -NoProfile -File .\\Start-JoynexaRuntime.ps1 -Action Light\n10. Optional apps: run .\\Manage-JoynexaApps.ps1 -Mode List -Edition {edition}\n11. Launch Manage-JoynexaAppsGUI.ps1 -Edition {edition} for the graphical optional-app catalog. Installs and uninstalls require explicit confirmation.
+12. View recommendations with -Mode Recommended. Install or uninstall a catalog app explicitly with -Mode Install or -Mode Uninstall and -AppId.\n12. Optional: use -Action Balanced, -Action Performance, or -Action Restore as needed.
 
 This is not Windows installation media and contains no Windows payload or license.
 It does not bypass hardware requirements, activate Windows, create accounts, disable security, or alter protected system files.
 """)
     with zipfile.ZipFile(output) as z:
       assert z.testzip() is None
-      assert set(z.namelist())=={"joynexa-setup.json","unattend.xml","Start-JoynexaFirstBoot.ps1","Install-Joynexa.ps1","Optimize-Joynexa.ps1","Get-JoynexaHardwareReport.ps1","Test-JoynexaRecovery.ps1","Get-JoynexaPerformanceSnapshot.ps1","Manage-JoynexaApps.ps1","optional-apps.json","Start-JoynexaRuntime.ps1","Start-JoynexaInstallerGUI.ps1","Apply-JoynexaTheme.ps1","README.txt"}
+      assert set(z.namelist())=={"joynexa-setup.json","unattend.xml","Start-JoynexaFirstBoot.ps1","Install-Joynexa.ps1","Optimize-Joynexa.ps1","Get-JoynexaHardwareReport.ps1","Test-JoynexaRecovery.ps1","Get-JoynexaPerformanceSnapshot.ps1","Manage-JoynexaApps.ps1","Manage-JoynexaAppsGUI.ps1","optional-apps.json","Start-JoynexaRuntime.ps1","Start-JoynexaInstallerGUI.ps1","Apply-JoynexaTheme.ps1","README.txt"}
 
 def self_test(profiles: dict) -> None:
   xml=make_unattend()
@@ -172,11 +175,16 @@ def self_test(profiles: dict) -> None:
   assert "Set-Service" not in performance and "Stop-Service" not in performance and "Remove-Item" not in performance
   runtime=RUNTIME.read_text(encoding="utf-8")
   gui=GUI.read_text(encoding="utf-8")
+  app_gui=APP_GUI.read_text(encoding="utf-8")
   assert "System.Windows.Forms" in gui and "Get-CimInstance" in gui
   theme=THEME.read_text(encoding="utf-8")
   assert "HKCU:" in theme and "ColorizationColor" in theme and "HKLM:" not in theme
   assert "EnableTransparency" in theme and "SystemUsesLightTheme" in theme
   assert "joynexa-setup.json" in gui and "Install-Joynexa.ps1" in gui
+  assert "Manage-JoynexaAppsGUI.ps1" in gui and "Optional apps" in gui
+  assert "System.Windows.Forms" in app_gui and "optional-apps.json" in app_gui
+  assert "Manage-JoynexaApps.ps1" in app_gui and "Start-Process" in app_gui
+  assert "winget" not in app_gui.lower() or "manager" in app_gui.lower()
   assert "HKLM:" not in gui and "Set-Service" not in gui and "BypassTPMCheck" not in gui
   assert "ReadOnly=$true" in recovery and "Set-Service" not in recovery and "Stop-Service" not in recovery
   assert "ValidateSet" in runtime and "joynexa-setup.json" in runtime and "HKLM:" not in runtime
