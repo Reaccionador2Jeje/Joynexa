@@ -41,16 +41,14 @@ Supported editions: `core`, `play`, `productivity`, `modern`, `retro`, `legacy`.
 
 The builder verifies the source hash, extracts the original media using xorriso,
 checks for the standard BIOS and UEFI boot images, generates the matching
-edition setup kit, and creates an ISO with BIOS/UEFI El Torito entries, UDF,
-and hybrid GPT metadata. It refuses to overwrite an existing output file.
+edition setup kit, and creates an ISO with BIOS/UEFI El Torito entries, ISO9660 level 3, Joliet, and hybrid GPT metadata. It refuses to overwrite an existing output file.
 
 A JSON report is written beside the ISO (`Joynexa-Modern.iso.json`) with
 source and output hashes and explicit safety assertions.
 
 ## Important limits
 
-- The Windows payload is copied byte-for-byte at the file level; the Windows
-  WIM/ESD is not customized.
+- The Windows installation files are copied without servicing the Windows WIM/ESD. The new ISO filesystem uses ISO9660 level 3 and Joliet; it does not add a UDF filesystem. Compatibility with Windows Setup must be confirmed by VM boot tests before release.
 - Joynexa setup is not part of Windows Setup and is not automatically executed.
   After Windows installation, open `Joynexa/`, extract the setup ZIP,
   read its README, and launch it manually.
