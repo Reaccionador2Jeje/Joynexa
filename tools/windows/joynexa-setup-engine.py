@@ -9,6 +9,7 @@ INSTALLER = ROOT / "tools/windows/payloads/Install-Joynexa.ps1"
 OPTIMIZER = ROOT / "tools/windows/payloads/Optimize-Joynexa.ps1"
 HARDWARE_REPORT = ROOT / "tools/windows/payloads/Get-JoynexaHardwareReport.ps1"
 RECOVERY = ROOT / "tools/windows/payloads/Test-JoynexaRecovery.ps1"
+PERFORMANCE = ROOT / "tools/windows/payloads/Get-JoynexaPerformanceSnapshot.ps1"
 RUNTIME = ROOT / "tools/windows/payloads/Start-JoynexaRuntime.ps1"
 GUI = ROOT / "tools/windows/payloads/Start-JoynexaInstallerGUI.ps1"
 THEME = ROOT / "tools/windows/payloads/Apply-JoynexaTheme.ps1"
@@ -123,6 +124,7 @@ def build(edition: str, output: pathlib.Path, profiles: dict) -> None:
       z.write(OPTIMIZER, "Optimize-Joynexa.ps1")
       z.write(HARDWARE_REPORT, "Get-JoynexaHardwareReport.ps1")
       z.write(RECOVERY, "Test-JoynexaRecovery.ps1")
+      z.write(PERFORMANCE, "Get-JoynexaPerformanceSnapshot.ps1")
       z.write(RUNTIME, "Start-JoynexaRuntime.ps1")
       z.write(GUI, "Start-JoynexaInstallerGUI.ps1")
       z.write(THEME, "Apply-JoynexaTheme.ps1")
@@ -131,14 +133,14 @@ def build(edition: str, output: pathlib.Path, profiles: dict) -> None:
 1. Extract this archive.
 2. Use unattend.xml only as an optional Windows Setup answer file. It sets a computer name; Windows OOBE remains interactive.
 3. Complete Windows setup and all account, privacy, and licensing prompts yourself.
-4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\n5. The first-boot script also applies the edition accent color, dark mode, and transparency to the current user.\n6. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\n7. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\n8. For the lightweight profile, run: powershell -NoProfile -File .\\Start-JoynexaRuntime.ps1 -Action Light\n9. Optional: use -Action Balanced, -Action Performance, or -Action Restore as needed.
+4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\n5. The first-boot script also applies the edition accent color, dark mode, and transparency to the current user.\n6. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\n7. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\n8. Run Get-JoynexaPerformanceSnapshot.ps1 before and after changes to record read-only performance snapshots. Compare only the same machine and Windows build.\n9. For the lightweight profile, run: powershell -NoProfile -File .\\Start-JoynexaRuntime.ps1 -Action Light\n10. Optional: use -Action Balanced, -Action Performance, or -Action Restore as needed.
 
 This is not Windows installation media and contains no Windows payload or license.
 It does not bypass hardware requirements, activate Windows, create accounts, disable security, or alter protected system files.
 """)
     with zipfile.ZipFile(output) as z:
       assert z.testzip() is None
-      assert set(z.namelist())=={"joynexa-setup.json","unattend.xml","Start-JoynexaFirstBoot.ps1","Install-Joynexa.ps1","Optimize-Joynexa.ps1","Get-JoynexaHardwareReport.ps1","Test-JoynexaRecovery.ps1","Start-JoynexaRuntime.ps1","Start-JoynexaInstallerGUI.ps1","Apply-JoynexaTheme.ps1","README.txt"}
+      assert set(z.namelist())=={"joynexa-setup.json","unattend.xml","Start-JoynexaFirstBoot.ps1","Install-Joynexa.ps1","Optimize-Joynexa.ps1","Get-JoynexaHardwareReport.ps1","Test-JoynexaRecovery.ps1","Get-JoynexaPerformanceSnapshot.ps1","Start-JoynexaRuntime.ps1","Start-JoynexaInstallerGUI.ps1","Apply-JoynexaTheme.ps1","README.txt"}
 
 def self_test(profiles: dict) -> None:
   xml=make_unattend()
@@ -151,6 +153,9 @@ def self_test(profiles: dict) -> None:
   installer=INSTALLER.read_text(encoding="utf-8")
   assert "Type YES to continue" in installer and "interactive" in installer
   recovery=RECOVERY.read_text(encoding="utf-8")
+  performance=PERFORMANCE.read_text(encoding="utf-8")
+  assert "Get-CimInstance" in performance and "read_only" in performance
+  assert "Set-Service" not in performance and "Stop-Service" not in performance and "Remove-Item" not in performance
   runtime=RUNTIME.read_text(encoding="utf-8")
   gui=GUI.read_text(encoding="utf-8")
   assert "System.Windows.Forms" in gui and "Get-CimInstance" in gui
