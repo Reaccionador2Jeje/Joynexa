@@ -1,6 +1,16 @@
 name: Joynexa ISO Builder
 
 on:
+  push:
+    paths:
+      - "tools/windows/joynexa-iso-builder.py"
+      - "tools/windows/joynexa-setup-engine.py"
+      - ".github/workflows/joynexa-iso-builder.yml"
+  pull_request:
+    paths:
+      - "tools/windows/joynexa-iso-builder.py"
+      - "tools/windows/joynexa-setup-engine.py"
+      - ".github/workflows/joynexa-iso-builder.yml"
   workflow_dispatch:
     inputs:
       edition:
@@ -25,7 +35,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-builder:
+    name: Validate ISO builder
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run builder and setup-kit tests
+        run: |
+          python tools/windows/joynexa-iso-builder.py --self-test
+          python tools/windows/joynexa-setup-engine.py --check
+          python tools/windows/joynexa-setup-engine.py --self-test
+          python -m py_compile tools/windows/joynexa-iso-builder.py tools/windows/joynexa-setup-engine.py
+
   build-iso:
+    if: github.event_name == 'workflow_dispatch'
+    needs: validate-builder
     name: Build encrypted ISO
     runs-on: ubuntu-latest
     timeout-minutes: 90
