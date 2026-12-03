@@ -1,7 +1,7 @@
 # Joynexa Runtime entry point for an extracted edition kit.
 [CmdletBinding()]
 param(
-  [ValidateSet('Diagnose','Personalize','Balanced','Performance','Restore')]
+  [ValidateSet('Diagnose','Personalize','Light','Balanced','Performance','Restore')]
   [string]$Action='Diagnose'
 )
 Set-StrictMode -Version Latest
@@ -27,7 +27,7 @@ switch($Action){
   default {
     $script=Join-Path $root 'Optimize-Joynexa.ps1'
     if(-not(Test-Path -LiteralPath $script)){throw 'Optimization engine is missing.'}
-    $mode=if($Action -eq 'Balanced'){'Balanced'}elseif($Action -eq 'Performance'){'Performance'}else{'Restore'}
+    $mode=if($Action -eq 'Light'){'Light'}elseif($Action -eq 'Balanced'){'Balanced'}elseif($Action -eq 'Performance'){'Performance'}else{'Restore'}
     & $script -Mode $mode
   }
 }
