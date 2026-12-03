@@ -78,6 +78,8 @@ def build(source: pathlib.Path, edition: str, expected_hash: str,
         tree = work / "media"
         tree.mkdir()
         kit = work / f"joynexa-{edition}-setup.zip"
+        run([sys.executable, str(SETUP_ENGINE), "--check"])
+        run([sys.executable, str(SETUP_ENGINE), "--self-test"])
         run([sys.executable, str(SETUP_ENGINE), "--edition", edition, "--output", str(kit)])
         # Extract the supplied ISO without mounting or changing the source file.
         run([xorriso, "-osirrox", "on", "-indev", str(source), "-extract", "/", str(tree)])
@@ -120,6 +122,10 @@ def build(source: pathlib.Path, edition: str, expected_hash: str,
         run(command)
     if not output.is_file() or output.stat().st_size == 0:
         raise BuildError("xorriso did not produce a non-empty ISO.")
+    boot_report = run([xorriso, "-indev", str(output), "-report_el_torito", "plain"])
+    if "BIOS" not in boot_report.upper() or "UEFI" not in boot_report.upper():
+        raise BuildError("The generated ISO did not report both BIOS and UEFI boot entries.")
+    report["boot_entries_verified"] = ["BIOS", "UEFI"]
     report["output_iso_name"] = output.name
     report["output_iso_size_bytes"] = output.stat().st_size
     report["output_iso_sha256"] = sha256(output)
