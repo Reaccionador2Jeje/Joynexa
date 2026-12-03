@@ -130,7 +130,7 @@ def build(edition: str, output: pathlib.Path, profiles: dict) -> None:
 1. Extract this archive.
 2. Use unattend.xml only as an optional Windows Setup answer file. It sets a computer name; Windows OOBE remains interactive.
 3. Complete Windows setup and all account, privacy, and licensing prompts yourself.
-4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\\n5. The first-boot script also applies the edition accent color, dark mode, and transparency to the current user.\n6. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\\n7. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\\n8. Use -Action Personalize, -Action Balanced, -Action Performance, or -Action Restore as needed.
+4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\n5. The first-boot script also applies the edition accent color, dark mode, and transparency to the current user.\n6. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\n7. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\n8. Use -Action Personalize, -Action Balanced, -Action Performance, or -Action Restore as needed.
 
 This is not Windows installation media and contains no Windows payload or license.
 It does not bypass hardware requirements, activate Windows, create accounts, disable security, or alter protected system files.
@@ -146,6 +146,7 @@ def self_test(profiles: dict) -> None:
   assert parsed.find(tag("settings")) is not None
   assert parsed.find(f".//{tag('OOBE')}") is None
   assert "SystemParametersInfo" in FIRST_BOOT and "HKCU:" in FIRST_BOOT
+  assert "Apply-JoynexaTheme.ps1" in FIRST_BOOT
   installer=INSTALLER.read_text(encoding="utf-8")
   assert "Type YES to continue" in installer and "interactive" in installer
   recovery=RECOVERY.read_text(encoding="utf-8")
