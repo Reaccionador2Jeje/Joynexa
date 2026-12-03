@@ -35,7 +35,7 @@ No edition is considered released until a build has been tested, its requirement
 
 ## Active development: Joynexa Modern
 
-Joynexa Modern is the first active edition. Its initial base is Windows 11 26H2 x64, using official Microsoft media supplied by the device owner. See [Modern edition specification](modern-edition.md), [Modern profile](modern-profile.json), and [Modern Build Planner](modern-build-planner.md). The read-only Windows readiness inventory is `tools/windows/Test-JoynexaModernReadiness.ps1`; the Linux/Windows-compatible planning tool is `tools/windows/joynexa-modern-build-planner.py`. Neither bypasses or certifies Windows requirements. The planner creates a JSON plan only; it does not build or modify installation media. Driver catalog validation and hash checks are provided by `tools/windows/joynexa-driver-catalog.py`; the read-only Windows catalog signature check is `tools/windows/Test-JoynexaDriverCatalogSignature.ps1`. See [Modern Driver Intelligence](modern-driver-intelligence.md) and the [driver catalog](modern-driver-catalog.json).
+Joynexa Modern is the first active edition. Its initial base is Windows 11 26H2 x64, using official Microsoft media supplied by the device owner. See [Modern edition specification](modern-edition.md), [Modern profile](modern-profile.json), and [Modern Build Planner](modern-build-planner.md). The read-only Windows readiness inventory is `tools/windows/Test-JoynexaModernReadiness.ps1`; the Linux/Windows-compatible planning tool is `tools/windows/joynexa-modern-build-planner.py`. Neither bypasses or certifies Windows requirements. The planner creates a JSON plan only. For local, operator-supplied Windows media, [the bootable ISO builder](bootable-iso-builder.md) creates a BIOS/UEFI bootable ISO that preserves Windows files unchanged and adds the selected Joynexa setup kit as an optional post-install tool. It does not customize Windows, and the source ISO must remain local. Driver catalog validation and hash checks are provided by `tools/windows/joynexa-driver-catalog.py`; the read-only Windows catalog signature check is `tools/windows/Test-JoynexaDriverCatalogSignature.ps1`. See [Modern Driver Intelligence](modern-driver-intelligence.md) and the [driver catalog](modern-driver-catalog.json).
 
 ## First reference device
 
@@ -74,8 +74,10 @@ Each edition inherits the requirements and lifecycle of its exact Windows base. 
 - [x] Add a read-only Windows Authenticode catalog-signature verifier and CI checks.
 - [ ] Populate the driver catalog only with OEM packages whose hashes, signatures, and hardware tests are independently verified.
 - [ ] Build and test the first Modern prototype on officially eligible hardware.
+- [x] Add a local BIOS/UEFI bootable ISO wrapper builder for operator-supplied official media; Windows payload remains unchanged.
+- [ ] Boot-test each edition ISO in a VM and on supported physical hardware before release.
 - [ ] Add release metadata, checksums, and download listing to the Workers site.
 
 ## Status
 
-**Development tooling — early prototype.** Debian/Linux text and JSON audit tooling, privacy validation, cross-platform repository checks, the first local ThinkPad E430 inventory, an initial Windows 11 requirements matrix, a matrix validator, the Modern Build Planner, and a local signed-driver staging script are available. The E430 is not officially eligible for Windows 11 based on its CPU. No Windows profile has been validated on a Windows installation; no bootable installer or downloadable ISO has been built.
+**Development tooling — early prototype.** Debian/Linux text and JSON audit tooling, privacy validation, cross-platform repository checks, the first local ThinkPad E430 inventory, an initial Windows 11 requirements matrix, a matrix validator, the Modern Build Planner, and a local signed-driver staging script are available. The E430 is not officially eligible for Windows 11 based on its CPU. No Windows profile has been validated on a Windows installation. A local bootable ISO wrapper builder is now available, but no edition ISO has yet been generated or boot-tested; no downloadable ISO release exists.
