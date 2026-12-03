@@ -77,8 +77,9 @@ $close.Text = 'Close'; $close.Location = New-Object System.Drawing.Point(619,466
 $form.Controls.Add($close)
 $recommended.Add_Click({
     $ids = @($defaults)
-    foreach ($entry in $list.Items) { $entry.Selected = ($ids -contains [string]$entry.Tag) }
-    $status.Text = if ($ids.Count) { 'Recommended apps are selected. Choose Install selected for one app at a time.' } else { "No default recommendations for $Edition." }
+    $first = @($list.Items | Where-Object { $ids -contains [string]$_.Tag } | Select-Object -First 1)
+    if ($first.Count -gt 0) { $first[0].Selected = $true; $first[0].EnsureVisible() }
+    $status.Text = if ($ids.Count) { 'Recommended apps are shown in bold. Select and install them one at a time.' } else { "No default recommendations for $Edition." }
 })
 $install.Add_Click({
     $id = & $selectedId
