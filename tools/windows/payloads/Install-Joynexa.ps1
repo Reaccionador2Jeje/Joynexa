@@ -48,3 +48,22 @@ if (-not $Yes) {
 & (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -NoProfile -ExecutionPolicy RemoteSigned -File $firstBoot
 if ($LASTEXITCODE -ne 0) { throw "Joynexa first-boot personalization failed with exit code $LASTEXITCODE." }
 Write-Host "Joynexa $edition installation completed for the current user." -ForegroundColor Green
+
+# Optional next step: open the edition-specific app catalog only after explicit consent.
+$appsGui = Join-Path $root 'Manage-JoynexaAppsGUI.ps1'
+if (Test-Path -LiteralPath $appsGui -PathType Leaf) {
+    $appsAnswer = Read-Host 'Open the optional applications catalog now? (Y/N)'
+    if ($appsAnswer -match '^(Y|YES)) {
+        $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        if (-not (Test-Path -LiteralPath $powershell -PathType Leaf)) {
+            Write-Warning 'Windows PowerShell was not found. Launch Manage-JoynexaAppsGUI.ps1 manually.'
+        } else {
+            Start-Process -FilePath $powershell -ArgumentList @('-NoProfile','-ExecutionPolicy','RemoteSigned','-File',('"{0}"' -f $appsGui),'-Edition',$edition) | Out-Null
+            Write-Host 'Optional app catalog opened. No applications have been installed.' -ForegroundColor Cyan
+        }
+    } else {
+        Write-Host 'Optional apps skipped. You can open Manage-JoynexaAppsGUI.ps1 later.' -ForegroundColor DarkGray
+    }
+} else {
+    Write-Host 'Optional app manager is not present in this setup kit; personalization is complete.' -ForegroundColor DarkGray
+}
