@@ -31,3 +31,16 @@ Uninstall an app only when the manager's local ownership ledger records that it 
 The manager requires WinGet (`winget.exe`). It invokes the exact package ID from the bundled catalog and leaves installer prompts visible so the user can review publishers, agreements, and permission requests. It does not silently accept package agreements, request elevation itself, install apps automatically, remove built-in Windows apps, or modify Windows features and services. Uninstall is restricted to catalog packages recorded in `%LOCALAPPDATA%\Joynexa\managed-apps.json`.
 
 The catalog is a curated starting set, not a guarantee that every publisher's current installer supports every Windows release. Review the WinGet package details and publisher before approving installation. The `legacy` edition has no default recommendations.
+
+
+## Graphical manager
+
+Every setup kit also includes Manage-JoynexaAppsGUI.ps1. From the extracted kit, launch it directly:
+
+```powershell
+.\Manage-JoynexaAppsGUI.ps1 -Edition productivity
+```
+
+The main Start-JoynexaInstallerGUI.ps1 window also has an **Optional apps** button that opens the catalog for the kit's edition. Select one app and choose Install or Uninstall. Each action requires confirmation and opens a separate PowerShell window so WinGet's publisher, agreement, and installer prompts remain visible. The graphical manager never installs a batch of recommendations automatically. Refresh the catalog view after the WinGet process finishes.
+
+Uninstall still uses the same ownership ledger check as the command-line manager; apps not recorded as installed by Joynexa cannot be removed through this manager. The GUI requires Windows PowerShell and Windows Forms.
