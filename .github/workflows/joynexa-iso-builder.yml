@@ -41,13 +41,13 @@ jobs:
       - name: Require artifact encryption secret
         shell: bash
         env:
-          ENCRYPTION_PASSWORD: \${{ secrets.JOYNEXA_ISO_ARTIFACT_PASSWORD }}
+          ENCRYPTION_PASSWORD: ${{ secrets.JOYNEXA_ISO_ARTIFACT_PASSWORD }}
         run: |
           if [ -z "$ENCRYPTION_PASSWORD" ]; then
             echo "::error::Add JOYNEXA_ISO_ARTIFACT_PASSWORD in repository Actions secrets."
             exit 1
           fi
-          if [ "\${#ENCRYPTION_PASSWORD}" -lt 24 ]; then
+          if [ "${#ENCRYPTION_PASSWORD}" -lt 24 ]; then
             echo "::error::Encryption secret must be at least 24 characters."
             exit 1
           fi
@@ -55,7 +55,7 @@ jobs:
       - name: Validate Microsoft download URL
         shell: bash
         env:
-          SOURCE_ISO_URL: \${{ inputs.source_iso_url }}
+          SOURCE_ISO_URL: ${{ inputs.source_iso_url }}
         run: |
           python - <<'PY'
           import os
@@ -80,8 +80,8 @@ jobs:
       - name: Download and verify official Windows media
         shell: bash
         env:
-          SOURCE_ISO_URL: \${{ inputs.source_iso_url }}
-          EXPECTED_SHA256: \${{ inputs.expected_sha256 }}
+          SOURCE_ISO_URL: ${{ inputs.source_iso_url }}
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
         run: |
           if ! [[ "$EXPECTED_SHA256" =~ ^[A-Fa-f0-9]{64}$ ]]; then
             echo "::error::Expected SHA-256 must be exactly 64 hexadecimal characters."
@@ -90,7 +90,7 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 5 \
             "$SOURCE_ISO_URL" --output "$RUNNER_TEMP/windows-source.iso"
           ACTUAL_SHA256="$(sha256sum "$RUNNER_TEMP/windows-source.iso" | awk '{print toupper($1)}')"
-          if [ "$ACTUAL_SHA256" != "\${EXPECTED_SHA256^^}" ]; then
+          if [ "$ACTUAL_SHA256" != "${EXPECTED_SHA256^^}" ]; then
             echo "::error::Downloaded ISO checksum mismatch."
             exit 1
           fi
@@ -99,41 +99,41 @@ jobs:
       - name: Build selected edition ISO
         shell: bash
         env:
-          EDITION: \${{ inputs.edition }}
-          EXPECTED_SHA256: \${{ inputs.expected_sha256 }}
+          EDITION: ${{ inputs.edition }}
+          EXPECTED_SHA256: ${{ inputs.expected_sha256 }}
         run: |
           python tools/windows/joynexa-iso-builder.py \
             --source-iso "$RUNNER_TEMP/windows-source.iso" \
             --edition "$EDITION" \
             --expected-sha256 "$EXPECTED_SHA256" \
-            --output "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso"
+            --output "$RUNNER_TEMP/Joynexa-${EDITION^}.iso"
           rm -f "$RUNNER_TEMP/windows-source.iso"
 
       - name: Encrypt ISO before artifact storage
         shell: bash
         env:
-          ENCRYPTION_PASSWORD: \${{ secrets.JOYNEXA_ISO_ARTIFACT_PASSWORD }}
-          EDITION: \${{ inputs.edition }}
+          ENCRYPTION_PASSWORD: ${{ secrets.JOYNEXA_ISO_ARTIFACT_PASSWORD }}
+          EDITION: ${{ inputs.edition }}
         run: |
           openssl enc -aes-256-cbc -salt -pbkdf2 -iter 250000 \
             -pass env:ENCRYPTION_PASSWORD \
-            -in "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso" \
-            -out "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso.enc"
-          rm -f "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso"
-          test -s "$RUNNER_TEMP/Joynexa-\${EDITION^}.iso.enc"
+            -in "$RUNNER_TEMP/Joynexa-${EDITION^}.iso" \
+            -out "$RUNNER_TEMP/Joynexa-${EDITION^}.iso.enc"
+          rm -f "$RUNNER_TEMP/Joynexa-${EDITION^}.iso"
+          test -s "$RUNNER_TEMP/Joynexa-${EDITION^}.iso.enc"
 
       - name: Upload encrypted ISO artifact (24 hours)
         uses: actions/upload-artifact@v4
         with:
-          name: Joynexa-\${{ inputs.edition }}-ISO-ENCRYPTED
-          path: \${{ runner.temp }}/Joynexa-\${{ inputs.edition }}.iso.enc
+          name: Joynexa-${{ inputs.edition }}-ISO-ENCRYPTED
+          path: ${{ runner.temp }}/Joynexa-${{ inputs.edition }}.iso.enc
           if-no-files-found: error
           retention-days: 1
 
       - name: Report result
         shell: bash
         env:
-          EDITION: \${{ inputs.edition }}
+          EDITION: ${{ inputs.edition }}
         run: |
           echo "Built Joynexa $EDITION ISO on GitHub-hosted Linux."
           echo "Only AES-256 encrypted ISO bytes are stored as an Actions artifact."
