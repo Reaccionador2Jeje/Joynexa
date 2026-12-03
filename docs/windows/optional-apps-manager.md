@@ -44,3 +44,8 @@ Every setup kit also includes Manage-JoynexaAppsGUI.ps1. From the extracted kit,
 The main Start-JoynexaInstallerGUI.ps1 window also has an **Optional apps** button that opens the catalog for the kit's edition. Select one app and choose Install or Uninstall. Each action requires confirmation and opens a separate PowerShell window so WinGet's publisher, agreement, and installer prompts remain visible. The graphical manager never installs a batch of recommendations automatically. Refresh the catalog view after the WinGet process finishes.
 
 Uninstall still uses the same ownership ledger check as the command-line manager; apps not recorded as installed by Joynexa cannot be removed through this manager. The GUI requires Windows PowerShell and Windows Forms.
+
+
+## Handoff after edition setup
+
+After current-user visual personalization completes, Install-Joynexa.ps1 asks whether to open the optional applications catalog for the setup kit's edition. Answering N skips it; answering Y opens the graphical manager. This handoff does not install any application. Every individual installation or uninstallation still requires a separate confirmation inside the app manager. The installer remains usable without the optional manager: if its GUI file is absent, personalization completes and the manager can be launched manually when available.
