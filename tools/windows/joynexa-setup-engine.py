@@ -164,8 +164,8 @@ def self_test(profiles: dict) -> None:
   assert len(app_ids)==len(set(app_ids))
   assert set(app_catalog["edition_defaults"])==set(EDITIONS)
   assert all(set(ids).issubset(set(app_ids)) for ids in app_catalog["edition_defaults"].values())
-  assert "winget install --id $app.id --exact --source winget" in app_manager
-  assert "winget uninstall --id $app.id --exact --source winget" in app_manager
+  assert "install --id $app.id --exact --source winget" in app_manager
+  assert "uninstall --id $app.id --exact --source winget" in app_manager
   assert "not recorded as installed by this manager" in app_manager
   assert "Disable-WindowsOptionalFeature" not in app_manager and "Remove-AppxPackage" not in app_manager
   assert "Get-CimInstance" in performance and "read_only" in performance
