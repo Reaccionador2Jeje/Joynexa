@@ -56,8 +56,8 @@ source and output hashes and explicit safety assertions.
   read its README, and launch it manually.
 - This build process does not prove the ISO boots on every machine. Test in a
   virtual machine and on supported hardware before release.
-- Do not upload a user-provided Windows ISO or its extracted contents to GitHub
-  Actions, releases, or public artifact storage. Keep the ISO local.
+- Never publish a plaintext user-provided Windows ISO or its extracted contents.
+  The GitHub Actions workflow below stores only a passphrase-encrypted artifact.
 
 
 ## Build on GitHub Actions (recommended)
@@ -70,14 +70,14 @@ Because the Joynexa repository is public, the workflow never uploads a plaintext
 2. Add the repository secret `JOYNEXA_ISO_ARTIFACT_PASSWORD` with a randomly generated password of at least 24 characters. Keep it private.
 3. Open **Actions → Joynexa ISO Builder → Run workflow**.
 4. Choose the edition, paste a direct HTTPS ISO download URL hosted on `microsoft.com`, and enter the official 64-character SHA-256.
-5. Download the encrypted artifact within 24 hours.
+5. Download the encrypted artifact within 24 hours and extract its ZIP; inside is `Joynexa-<edition>.iso.gpg`.
 
 The artifact is OpenPGP-encrypted with AES-256 and a strong passphrase-derived key before GitHub stores it. Only encrypted bytes are uploaded; the source and plaintext ISO are removed from the runner. Do not share the password or encrypted artifact publicly. GitHub Actions logs must not be used to publish Microsoft media.
 
 Decrypt on a trusted computer with GnuPG (replace the filename):
 
 ```bash
-gpg --output Joynexa-Modern.iso --decrypt Joynexa-modern-ISO-ENCRYPTED.iso.gpg
+gpg --output Joynexa-Modern.iso --decrypt Joynexa-modern.iso.gpg
 ```
 
 Enter the repository secret you configured when GnuPG prompts for the passphrase. This workflow has not been run with a real Windows ISO yet. Actual ISO generation and boot testing remain pending until a valid official URL and matching checksum are supplied at dispatch time.
