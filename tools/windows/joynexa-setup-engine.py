@@ -110,7 +110,7 @@ def build(edition: str, output: pathlib.Path, profiles: dict) -> None:
     manifest={"schema_version":1,"product":"Joynexa Windows","component":"joynexa-setup-first-boot",
       "edition":edition,"edition_name":item["name"],"palette":{k:item[k] for k in ("accent","background","surface","foreground","muted")},
       "setup":{"answer_file":"unattend.xml","computer_name":"JOYNEXA-PC","oobe":"interactive"},
-      "first_boot":{"script":"Start-JoynexaFirstBoot.ps1","scope":"current_user","requires_manual_launch":True},
+      "first_boot":{"script":"Start-JoynexaFirstBoot.ps1","scope":"current_user","requires_manual_launch":True},\n      "optimization":{"profile":"joynexa_light","default_action":"Light","scope":"current_user","reversible":True,"services_disabled":False,"security_reduced":False},
       "safety":{"windows_requirements_bypassed":False,"eula_auto_accepted":False,"account_auto_created":False,
       "activation_modified":False,"security_settings_weakened":False,"protected_windows_files_modified":False}}
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -130,7 +130,7 @@ def build(edition: str, output: pathlib.Path, profiles: dict) -> None:
 1. Extract this archive.
 2. Use unattend.xml only as an optional Windows Setup answer file. It sets a computer name; Windows OOBE remains interactive.
 3. Complete Windows setup and all account, privacy, and licensing prompts yourself.
-4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\n5. The first-boot script also applies the edition accent color, dark mode, and transparency to the current user.\n6. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\n7. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\n8. Use -Action Personalize, -Action Balanced, -Action Performance, or -Action Restore as needed.
+4. After signing in, launch Start-JoynexaInstallerGUI.ps1 for the graphical assistant, or run Install-Joynexa.ps1 and type YES.\n5. The first-boot script also applies the edition accent color, dark mode, and transparency to the current user.\n6. Run Get-JoynexaHardwareReport.ps1 for a read-only JSON hardware inventory.\n7. Use Start-JoynexaRuntime.ps1 -Action Diagnose for hardware and recovery reports.\n8. For the lightweight profile, run: powershell -NoProfile -File .\\Start-JoynexaRuntime.ps1 -Action Light\n9. Optional: use -Action Balanced, -Action Performance, or -Action Restore as needed.
 
 This is not Windows installation media and contains no Windows payload or license.
 It does not bypass hardware requirements, activate Windows, create accounts, disable security, or alter protected system files.
@@ -164,7 +164,7 @@ def self_test(profiles: dict) -> None:
   assert "Get-CimInstance" in hardware and "ReadOnly = $true" in hardware
   assert "Remove-Item" not in hardware and "Set-Service" not in hardware
   optimizer=OPTIMIZER.read_text(encoding="utf-8")
-  assert "ValidateSet" in optimizer and "optimization-backup.json" in optimizer
+  assert "ValidateSet" in optimizer and "optimization-backup.json" in optimizer\n  assert "Light" in optimizer and "VisualFXSetting" in optimizer\n  assert "VisualFXSetting" in optimizer and "HKLM:" not in optimizer
   assert "HKCU:" in optimizer and "HKLM:" not in optimizer and "Windows Update" in optimizer
   assert "windows_requirements_bypassed" in installer and "current_user" in installer
   assert "New-ItemProperty" in FIRST_BOOT and "Set-ItemProperty -Path $personalization -Name SystemUsesLightTheme -Type" not in FIRST_BOOT
