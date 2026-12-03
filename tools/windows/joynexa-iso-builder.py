@@ -48,9 +48,9 @@ def make_command(xorriso: str, tree: pathlib.Path, output: pathlib.Path, volume:
     return [
         xorriso, "-as", "mkisofs",
         "-iso-level", "3", "-full-iso9660-filenames", "-joliet", "-joliet-long",
-        "-udf", "-volid", volume,
+        "-volid", volume,
         "-eltorito-boot", BIOS_BOOT, "-no-emul-boot", "-boot-load-size", "8",
-        "-boot-info-table", "-eltorito-catalog", "boot/boot.cat",
+        "-eltorito-catalog", "boot/boot.cat",
         "-eltorito-alt-boot", "-e", UEFI_BOOT, "-no-emul-boot",
         "-isohybrid-gpt-basdat", "-o", str(output), str(tree),
     ]
@@ -112,6 +112,8 @@ def build(source: pathlib.Path, edition: str, expected_hash: str,
             "security_controls_disabled": False,
             "joynexa_setup_kit": f"Joynexa/{kit.name}",
             "boot_modes": ["BIOS", "UEFI"],
+            "filesystem_profiles": ["ISO9660 level 3", "Joliet"],
+            "udf_included": False,
             "iso_created": True,
             "created_at_utc": datetime.now(timezone.utc).isoformat(),
         }
@@ -139,7 +141,8 @@ def self_test() -> None:
     joined = " ".join(command)
     assert "-eltorito-boot boot/etfsboot.com" in joined
     assert "-e efi/microsoft/boot/efisys.bin" in joined
-    assert "-udf" in command and "-isohybrid-gpt-basdat" in command
+    assert "-iso-level" in command and "-udf" not in command and "-isohybrid-gpt-basdat" in command
+    assert "-boot-info-table" not in command
     assert "DISM" not in joined and "ProductKey" not in joined
     print("OK: BIOS/UEFI boot command and safe ISO-builder contract.")
 
