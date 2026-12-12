@@ -322,9 +322,10 @@ async function handle(request,env) {
   if(!["windows","linux","macos","multi"].includes(platform)||!validHttps(downloadUrl)) return json({error:"Selecciona una plataforma y proporciona un enlace HTTPS de descarga."},400,headers);
   if(version.length>24||(version&&!/^[a-zA-Z0-9._+-]+$/.test(version))) return json({error:"La versión no tiene un formato válido."},400,headers);
   if(!Number.isSafeInteger(fileSize)||fileSize<0||fileSize>107374182400||ageRating.length>24) return json({error:"Revisa el tamaño del archivo y la clasificación."},400,headers);
-  await env.DB.prepare("UPDATE games SET delivery_mode=CASE WHEN launch_url IS NULL OR launch_url='' THEN 'download' ELSE 'hybrid' END,platform=?,download_url=?,release_version=?,file_size_bytes=?,system_requirements_json=?,age_rating=?,updated_at=datetime('now') WHERE id=? AND developer_name=?")
+  await env.DB.prepare("UPDATE games SET status='pending',delivery_mode=CASE WHEN launch_url IS NULL OR launch_url='' THEN 'download' ELSE 'hybrid' END,platform=?,download_url=?,release_version=?,file_size_bytes=?,system_requirements_json=?,age_rating=?,updated_at=datetime('now') WHERE id=? AND developer_name=?")
    .bind(platform,downloadUrl,version||null,fileSize||null,JSON.stringify(requirements),ageRating||null,game.id,user.username).run();
-  return json({ok:true,message:"Datos de lanzamiento guardados. Los cambios públicos requieren revisión."},200,headers);
+  await env.DB.prepare("INSERT INTO moderation_events (id,game_id,action,note) VALUES (?,? ,'submitted',?)").bind(randomId(16),game.id,"Actualización de lanzamiento").run();
+  return json({ok:true,message:"Lanzamiento enviado a revisión. Se publicará cuando Joynexa apruebe los cambios."},200,headers);
  }
  if(path==="/api/admin/setup-status"&&request.method==="GET") {
   const admins=await env.DB.prepare("SELECT COUNT(*) AS total FROM users WHERE role='admin' AND status='active'").first();
