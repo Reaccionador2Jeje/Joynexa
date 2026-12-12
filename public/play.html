@@ -15,7 +15,7 @@
 <body>
 <header class="play-header">
   <a class="brand" href="/"><span>✦</span> joynexa</a>
-  <nav><a href="/">Inicio</a><a class="active" href="/play.html">Play</a><a href="/#developers">Desarrolladores</a></nav>
+  <nav><a href="/">Inicio</a><a class="active" href="/play.html">Store</a><a href="#library" id="library-nav">Biblioteca</a><a href="/#developers">Desarrolladores</a></nav>
   <div class="header-account"><span id="account-status">Modo invitado</span><a class="account-link" href="/">Cuenta Joynexa ↗</a></div>
 </header>
 <main>
@@ -31,6 +31,7 @@
   </section>
   <section class="catalog-section" id="catalog">
     <div class="section-heading"><div><label>EL UNIVERSO DE JUEGOS</label><h2>Explora el <span>catálogo.</span></h2><p>Juegos publicados después de pasar la revisión de Joynexa.</p></div><div class="catalog-count" id="catalog-count">Cargando catálogo…</div></div>
+    <div class="store-tabs" role="tablist" aria-label="Tipo de catálogo"><button class="store-tab selected" type="button" data-view="all">Descubrir</button><button class="store-tab" type="button" data-view="web">Juegos web</button><button class="store-tab" type="button" data-view="download">Juegos de PC</button><button class="store-tab" type="button" data-view="library">Mi biblioteca</button></div>
     <div class="catalog-tools">
       <label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Buscar juegos, géneros o creadores…" autocomplete="off"><kbd>/</kbd></label>
       <div class="category-list" id="categories">
@@ -50,6 +51,7 @@
     <div class="empty-state" id="empty-state" hidden><span>✧</span><h3>No encontramos ese juego.</h3><p>Prueba con otro título, creador o categoría.</p><button id="clear-search" type="button">Limpiar filtros</button></div>
     <div class="catalog-footer"><span id="result-count"></span><button id="load-more" type="button" hidden>Cargar más juegos ↓</button></div>
   </section>
+  <section class="library-note" id="library"><div><b>Tu biblioteca, en un solo lugar.</b><p>Guarda juegos con el corazón ♡ para encontrarlos aquí. Las descargas de PC aparecerán cuando los desarrolladores publiquen sus instaladores.</p></div></section>
   <section class="publish-banner">
     <div><label>¿ERES DESARROLLADOR?</label><h2>Tu creación puede llegar<br>a nuevos jugadores.</h2><p>Envía tu juego desde Joynexa. Cada publicación pasa por una revisión antes de aparecer en Play.</p></div>
     <a href="/#developers">Publicar un juego ↗</a>
