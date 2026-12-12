@@ -277,20 +277,54 @@ async function handle(request,env) {
   const user=await currentUser(request,env);
   if(!user) return json({error:"Inicia sesión para consultar tus envíos."},401,headers);
   const result=await env.DB.prepare(
-   "SELECT id,title,description,category,status,created_at FROM games WHERE developer_name=? ORDER BY created_at DESC LIMIT 50"
+   "SELECT id,slug,title,description,category,status,created_at,delivery_mode,platform,download_url,release_version,file_size_bytes,system_requirements_json,age_rating,updated_at FROM games WHERE developer_name=? ORDER BY created_at DESC LIMIT 50"
   ).bind(user.username).all();
   return json({games:result.results||[]},200,headers);
  }
  if(path==="/api/submit-game"&&request.method==="POST") {
   const user=await currentUser(request,env); if(!user) return json({error:"Inicia sesión para enviar un juego."},401,headers);
-  const body=await request.json().catch(()=>null),title=String(body?.title||"").trim(),description=String(body?.description||"").trim(),category=String(body?.category||"other").trim().toLowerCase(),launchUrl=String(body?.launchUrl||"").trim();
+  const body=await request.json().catch(()=>null);
+  const title=String(body?.title||"").trim(),description=String(body?.description||"").trim();
+  const category=String(body?.category||"other").trim().toLowerCase();
+  const deliveryMode=String(body?.deliveryMode||"web").trim().toLowerCase();
+  const platform=String(body?.platform||"web").trim().toLowerCase();
+  const launchUrl=String(body?.launchUrl||"").trim(),downloadUrl=String(body?.downloadUrl||"").trim();
+  const version=String(body?.version||"").trim(),ageRating=String(body?.ageRating||"").trim();
+  const fileSize=Number(body?.fileSizeBytes||0);
+  const requirements=body?.requirements&&typeof body.requirements==="object"&&!Array.isArray(body.requirements)?body.requirements:{};
+  const validHttps=value=>{try{return new URL(value).protocol==="https:"&&value.length<=1000}catch{return false}};
   if(title.length<2||title.length>60||description.length>500) return json({error:"Revisa el título y la descripción."},400,headers);
-  if(!/^https:\/\//i.test(launchUrl)||launchUrl.length>500) return json({error:"El enlace debe comenzar con https://."},400,headers);
-  if(!["adventure","arcade","puzzle","strategy","other"].includes(category)) return json({error:"Categoría no válida."},400,headers);
+  if(!["adventure","arcade","puzzle","strategy","simulation","racing","sandbox","other"].includes(category)) return json({error:"Categoría no válida."},400,headers);
+  if(!["web","download","hybrid","external"].includes(deliveryMode)) return json({error:"Tipo de distribución no válido."},400,headers);
+  if(!["web","windows","linux","macos","multi"].includes(platform)) return json({error:"Plataforma no válida."},400,headers);
+  if(["web","hybrid","external"].includes(deliveryMode)&&!validHttps(launchUrl)) return json({error:"Añade un enlace HTTPS válido para abrir el juego."},400,headers);
+  if(["download","hybrid"].includes(deliveryMode)&&!validHttps(downloadUrl)) return json({error:"Añade un enlace HTTPS válido para descargar el juego."},400,headers);
+  if(version.length>24|| (version&&!/^[a-zA-Z0-9._+-]+$/.test(version))) return json({error:"La versión no tiene un formato válido."},400,headers);
+  if(!Number.isSafeInteger(fileSize)||fileSize<0||fileSize>107374182400) return json({error:"El tamaño debe estar entre 0 y 100 GB."},400,headers);
+  if(ageRating.length>24) return json({error:"La clasificación por edades es demasiado larga."},400,headers);
   const id=randomId(16),slug=title.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,45)+"-"+id.slice(0,6);
-  await env.DB.prepare("INSERT INTO games (id,slug,title,description,category,launch_url,developer_name,status) VALUES (?,?,?,?,?,?,?,'pending')").bind(id,slug,title,description,category,launchUrl,user.username).run();
+  await env.DB.prepare("INSERT INTO games (id,slug,title,description,category,launch_url,developer_name,status,delivery_mode,platform,download_url,release_version,file_size_bytes,system_requirements_json,age_rating,updated_at) VALUES (?,?,?,?,?,?,?,'pending',?,?,?,?,?,?,?,datetime('now'))")
+   .bind(id,slug,title,description,category,launchUrl||null,user.username,deliveryMode,platform,downloadUrl||null,version||null,fileSize||null,JSON.stringify(requirements),ageRating||null).run();
   await env.DB.prepare("INSERT INTO moderation_events (id,game_id,action) VALUES (?,?,'submitted')").bind(randomId(16),id).run();
-  return json({ok:true,message:"Juego recibido. Quedó pendiente de revisión."},201,headers);
+  return json({ok:true,slug,message:"Juego recibido. Quedó pendiente de revisión."},201,headers);
+ }
+ if(/^\/api\/developer\/games\/[a-z0-9-]{1,80}\/release$/i.test(path)&&request.method==="PUT") {
+  const user=await currentUser(request,env); if(!user) return json({error:"Inicia sesión como desarrollador."},401,headers);
+  const slug=path.split("/")[4];
+  const game=await env.DB.prepare("SELECT id,status FROM games WHERE slug=? AND developer_name=? LIMIT 1").bind(slug,user.username).first();
+  if(!game) return json({error:"No encontramos un juego tuyo con ese identificador."},404,headers);
+  const body=await request.json().catch(()=>null);
+  const platform=String(body?.platform||"").trim().toLowerCase(),downloadUrl=String(body?.downloadUrl||"").trim();
+  const version=String(body?.version||"").trim(),ageRating=String(body?.ageRating||"").trim();
+  const fileSize=Number(body?.fileSizeBytes||0);
+  const requirements=body?.requirements&&typeof body.requirements==="object"&&!Array.isArray(body.requirements)?body.requirements:{};
+  const validHttps=value=>{try{return new URL(value).protocol==="https:"&&value.length<=1000}catch{return false}};
+  if(!["windows","linux","macos","multi"].includes(platform)||!validHttps(downloadUrl)) return json({error:"Selecciona una plataforma y proporciona un enlace HTTPS de descarga."},400,headers);
+  if(version.length>24||(version&&!/^[a-zA-Z0-9._+-]+$/.test(version))) return json({error:"La versión no tiene un formato válido."},400,headers);
+  if(!Number.isSafeInteger(fileSize)||fileSize<0||fileSize>107374182400||ageRating.length>24) return json({error:"Revisa el tamaño del archivo y la clasificación."},400,headers);
+  await env.DB.prepare("UPDATE games SET delivery_mode=CASE WHEN launch_url IS NULL OR launch_url='' THEN 'download' ELSE 'hybrid' END,platform=?,download_url=?,release_version=?,file_size_bytes=?,system_requirements_json=?,age_rating=?,updated_at=datetime('now') WHERE id=? AND developer_name=?")
+   .bind(platform,downloadUrl,version||null,fileSize||null,JSON.stringify(requirements),ageRating||null,game.id,user.username).run();
+  return json({ok:true,message:"Datos de lanzamiento guardados. Los cambios públicos requieren revisión."},200,headers);
  }
  if(path==="/api/admin/setup-status"&&request.method==="GET") {
   const admins=await env.DB.prepare("SELECT COUNT(*) AS total FROM users WHERE role='admin' AND status='active'").first();
