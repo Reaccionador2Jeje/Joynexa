@@ -273,6 +273,14 @@ async function handle(request,env) {
   await env.DB.prepare("DELETE FROM joynexa_favorites WHERE user_id=? AND game_id=?").bind(user.id,game.id).run();
   return json({ok:true,favorite:false},200,headers);
  }
+ if(path==="/api/developer/overview"&&request.method==="GET") {
+  const user=await currentUser(request,env);
+  if(!user) return json({error:"Inicia sesión para consultar tus estadísticas."},401,headers);
+  const totals=await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status='approved' THEN 1 ELSE 0 END) AS published, SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) AS pending, SUM(CASE WHEN status='rejected' THEN 1 ELSE 0 END) AS rejected FROM games WHERE developer_name=?").bind(user.username).first();
+  const result=await env.DB.prepare("SELECT g.slug,g.title,g.status,g.created_at,(SELECT COUNT(*) FROM joynexa_favorites f WHERE f.game_id=g.id) AS favorites,(SELECT COUNT(*) FROM joynexa_play_sessions p WHERE p.game_id=g.id) AS play_sessions,(SELECT COALESCE(SUM(MAX(0,COALESCE(p.ended_at,p.last_ping_at)-p.started_at)),0) FROM joynexa_play_sessions p WHERE p.game_id=g.id) AS play_seconds FROM games g WHERE g.developer_name=? ORDER BY g.created_at DESC LIMIT 100").bind(user.username).all();
+  const rows=result.results||[];
+  return json({totals:{total:Number(totals?.total||0),published:Number(totals?.published||0),pending:Number(totals?.pending||0),rejected:Number(totals?.rejected||0)},games:rows.map(g=>({...g,favorites:Number(g.favorites||0),playSessions:Number(g.play_sessions||0),playMinutes:Math.floor(Number(g.play_seconds||0)/60)}))},200,headers);
+ }
  if(path==="/api/my-games"&&request.method==="GET") {
   const user=await currentUser(request,env);
   if(!user) return json({error:"Inicia sesión para consultar tus envíos."},401,headers);
