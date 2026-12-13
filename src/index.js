@@ -95,7 +95,7 @@ async function handle(request,env) {
   return json({ok:true,service:"joynexa-api",version:"0.3.0-alpha",accountsBackend:accounts},200,headers);
  }
  if(path==="/api/games"&&request.method==="GET") {
-  const result=await env.DB.prepare("SELECT id,slug,title,description,category,launch_url,thumbnail_url,developer_name,catalog_tier,embed_url,embed_enabled,delivery_mode,platform,download_url,release_version,file_size_bytes,price_cents,screenshots_json,system_requirements_json,age_rating,updated_at FROM games WHERE status='approved' AND lower(category) NOT IN ('shooter','fighting') AND NOT (lower(title || ' ' || description) LIKE '%weapon%' OR lower(title || ' ' || description) LIKE '%firearm%' OR lower(title || ' ' || description) LIKE '%sniper%' OR lower(title || ' ' || description) LIKE '%rifle%' OR lower(title || ' ' || description) LIKE '%pistol%' OR lower(title || ' ' || description) LIKE '%knife%' OR lower(title || ' ' || description) LIKE '%mafia%' OR lower(title || ' ' || description) LIKE '%combat%' OR lower(title || ' ' || description) LIKE '%shoot%') ORDER BY CASE catalog_tier WHEN 'featured' THEN 0 ELSE 1 END,created_at DESC LIMIT 3000").all();
+  const result=await env.DB.prepare("SELECT id,slug,title,description,category,launch_url,thumbnail_url,developer_name,publisher_name,publishing_application_id,catalog_tier,embed_url,embed_enabled,delivery_mode,platform,download_url,release_version,file_size_bytes,price_cents,screenshots_json,system_requirements_json,age_rating,updated_at FROM games WHERE status='approved' AND lower(category) NOT IN ('shooter','fighting') AND NOT (lower(title || ' ' || description) LIKE '%weapon%' OR lower(title || ' ' || description) LIKE '%firearm%' OR lower(title || ' ' || description) LIKE '%sniper%' OR lower(title || ' ' || description) LIKE '%rifle%' OR lower(title || ' ' || description) LIKE '%pistol%' OR lower(title || ' ' || description) LIKE '%knife%' OR lower(title || ' ' || description) LIKE '%mafia%' OR lower(title || ' ' || description) LIKE '%combat%' OR lower(title || ' ' || description) LIKE '%shoot%') ORDER BY CASE catalog_tier WHEN 'featured' THEN 0 ELSE 1 END,created_at DESC LIMIT 3000").all();
   return json({games:result.results||[]},200,headers);
  }
  if(path==="/api/register"&&request.method==="POST") {
@@ -351,6 +351,21 @@ async function handle(request,env) {
   await env.DB.prepare("INSERT INTO joynexa_publishing_agreements (id,application_id,title,agreement_type,summary,rights_model,term_summary,document_url,status,created_by) VALUES (?,?,?,?,?,?,?,?, 'draft',?)")
    .bind(id,applicationId,title,agreementType,summary,rightsModel,termSummary,documentUrl||null,user.username).run();
   return json({ok:true,id,status:"draft",message:"Registro de borrador creado. No es una firma ni un contrato legal ejecutado."},201,headers);
+ }
+ if(/^\/api\/admin\/publishing\/applications\/[a-f0-9]{32}\/link-game$/i.test(path)&&request.method==="POST") {
+  const user=await currentUser(request,env);
+  if(!user||user.role!=="admin") return json({error:"Acceso exclusivo para administradores."},403,headers);
+  const applicationId=path.split("/")[5],body=await request.json().catch(()=>null);
+  const slug=String(body?.gameSlug||"").trim().toLowerCase();
+  if(!/^[a-z0-9-]{3,80}$/.test(slug)) return json({error:"Introduce un identificador de juego válido."},400,headers);
+  const application=await env.DB.prepare("SELECT id,status,project_title FROM joynexa_publishing_applications WHERE id=?").bind(applicationId).first();
+  if(!application) return json({error:"No se encontró la solicitud."},404,headers);
+  if(application.status!=="accepted") return json({error:"Primero debes aceptar la solicitud."},409,headers);
+  const game=await env.DB.prepare("SELECT id,slug,title,publishing_application_id FROM games WHERE slug=? AND status='approved'").bind(slug).first();
+  if(!game) return json({error:"No encontramos un juego aprobado con ese slug."},404,headers);
+  if(game.publishing_application_id&&game.publishing_application_id!==applicationId) return json({error:"Este juego ya está vinculado a otra solicitud."},409,headers);
+  await env.DB.prepare("UPDATE games SET publisher_name='Joynexa Studios',publishing_application_id=?,updated_at=datetime('now') WHERE id=?").bind(applicationId,game.id).run();
+  return json({ok:true,game:{slug:game.slug,title:game.title,publisherName:"Joynexa Studios"},message:"Juego vinculado al catálogo de Joynexa Studios como publisher. La autoría y propiedad intelectual del desarrollador no cambian por este vínculo."},200,headers);
  }
  if(path==="/api/submit-game"&&request.method==="POST") {
   const user=await currentUser(request,env); if(!user) return json({error:"Inicia sesión para enviar un juego."},401,headers);
