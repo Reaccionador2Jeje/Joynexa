@@ -281,6 +281,77 @@ async function handle(request,env) {
   ).bind(user.username).all();
   return json({games:result.results||[]},200,headers);
  }
+
+ // Joynexa Publishing: partner-team applications and internal agreement records.
+ if(path==="/api/publishing/apply"&&request.method==="POST") {
+  const user=await currentUser(request,env);
+  if(!user) return json({error:"Inicia sesión para presentar un proyecto."},401,headers);
+  const body=await request.json().catch(()=>null);
+  const teamName=String(body?.teamName||"").trim(),projectTitle=String(body?.projectTitle||"").trim();
+  const projectDescription=String(body?.projectDescription||"").trim();
+  const teamSize=Number(body?.teamSize||1),portfolioUrl=String(body?.portfolioUrl||"").trim();
+  const projectBuildUrl=String(body?.projectBuildUrl||"").trim();
+  const requestedSupport=String(body?.requestedSupport||"publishing").trim();
+  const rightsDeclaration=String(body?.rightsDeclaration||"not_specified").trim();
+  const validOptionalHttps=value=>!value||(()=>{try{return new URL(value).protocol==="https:"&&value.length<=1000}catch{return false}})();
+  if(teamName.length<2||teamName.length>80||projectTitle.length<2||projectTitle.length>80||projectDescription.length>1200)
+   return json({error:"Revisa el nombre del equipo, el título y la descripción del proyecto."},400,headers);
+  if(!Number.isInteger(teamSize)||teamSize<1||teamSize>100) return json({error:"El tamaño del equipo debe estar entre 1 y 100."},400,headers);
+  if(!validOptionalHttps(portfolioUrl)||!validOptionalHttps(projectBuildUrl)) return json({error:"Los enlaces opcionales deben usar HTTPS."},400,headers);
+  if(!["publishing","development","co_development","publishing_and_support"].includes(requestedSupport)) return json({error:"Tipo de colaboración no válido."},400,headers);
+  if(!["team_owns_or_controls","permissions_secured","not_specified"].includes(rightsDeclaration)) return json({error:"Declaración de derechos no válida."},400,headers);
+  const existing=await env.DB.prepare("SELECT id FROM joynexa_publishing_applications WHERE owner_id=? AND project_title=? AND status IN ('pending','reviewing') LIMIT 1").bind(user.id,projectTitle).first();
+  if(existing) return json({error:"Ya tienes una solicitud en revisión para ese proyecto."},409,headers);
+  const id=randomId(16);
+  await env.DB.prepare("INSERT INTO joynexa_publishing_applications (id,owner_id,owner_username,team_name,project_title,project_description,team_size,portfolio_url,project_build_url,requested_support,rights_declaration) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+   .bind(id,user.id,user.username,teamName,projectTitle,projectDescription,teamSize,portfolioUrl||null,projectBuildUrl||null,requestedSupport,rightsDeclaration).run();
+  return json({ok:true,id,status:"pending",message:"Solicitud recibida. El equipo de Joynexa Publishing la revisará. Esto no constituye un contrato ni garantiza la publicación."},201,headers);
+ }
+ if(path==="/api/publishing/my-applications"&&request.method==="GET") {
+  const user=await currentUser(request,env);
+  if(!user) return json({error:"Inicia sesión para consultar tus solicitudes."},401,headers);
+  const result=await env.DB.prepare("SELECT id,team_name,project_title,project_description,team_size,portfolio_url,project_build_url,requested_support,rights_declaration,status,admin_note,created_at,updated_at FROM joynexa_publishing_applications WHERE owner_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
+  return json({applications:result.results||[]},200,headers);
+ }
+ if(path==="/api/publishing/my-agreements"&&request.method==="GET") {
+  const user=await currentUser(request,env);
+  if(!user) return json({error:"Inicia sesión para consultar los registros de acuerdos."},401,headers);
+  const result=await env.DB.prepare("SELECT a.id,a.application_id,a.title,a.agreement_type,a.summary,a.rights_model,a.term_summary,a.document_url,a.status,a.created_at,a.updated_at FROM joynexa_publishing_agreements a JOIN joynexa_publishing_applications p ON p.id=a.application_id WHERE p.owner_id=? ORDER BY a.created_at DESC LIMIT 50").bind(user.id).all();
+  return json({agreements:result.results||[]},200,headers);
+ }
+ if(path==="/api/admin/publishing/applications"&&request.method==="GET") {
+  const user=await currentUser(request,env);
+  if(!user||user.role!=="admin") return json({error:"Acceso exclusivo para administradores."},403,headers);
+  const result=await env.DB.prepare("SELECT id,owner_id,owner_username,team_name,project_title,project_description,team_size,portfolio_url,project_build_url,requested_support,rights_declaration,status,admin_note,created_at FROM joynexa_publishing_applications ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'reviewing' THEN 1 ELSE 2 END,created_at ASC LIMIT 200").all();
+  return json({applications:result.results||[]},200,headers);
+ }
+ if(/^\/api\/admin\/publishing\/applications\/[a-f0-9]{32}$/i.test(path)&&request.method==="PUT") {
+  const user=await currentUser(request,env);
+  if(!user||user.role!=="admin") return json({error:"Acceso exclusivo para administradores."},403,headers);
+  const id=path.split("/")[5],body=await request.json().catch(()=>null);
+  const status=String(body?.status||""),note=String(body?.adminNote||"").trim();
+  if(!["reviewing","accepted","declined","withdrawn"].includes(status)||note.length>500) return json({error:"Estado o nota de revisión no válidos."},400,headers);
+  const updated=await env.DB.prepare("UPDATE joynexa_publishing_applications SET status=?,admin_note=?,updated_at=datetime('now') WHERE id=?").bind(status,note||null,id).run();
+  if(!updated.meta?.changes) return json({error:"No se encontró esa solicitud."},404,headers);
+  return json({ok:true,message:"Solicitud actualizada."},200,headers);
+ }
+ if(/^\/api\/admin\/publishing\/applications\/[a-f0-9]{32}\/agreements$/i.test(path)&&request.method==="POST") {
+  const user=await currentUser(request,env);
+  if(!user||user.role!=="admin") return json({error:"Acceso exclusivo para administradores."},403,headers);
+  const applicationId=path.split("/")[5],body=await request.json().catch(()=>null);
+  const title=String(body?.title||"").trim(),summary=String(body?.summary||"").trim();
+  const agreementType=String(body?.agreementType||"publishing"),rightsModel=String(body?.rightsModel||"to_be_defined");
+  const termSummary=String(body?.termSummary||"").trim(),documentUrl=String(body?.documentUrl||"").trim();
+  const validDoc=!documentUrl||(()=>{try{return new URL(documentUrl).protocol==="https:"&&documentUrl.length<=1000}catch{return false}})();
+  if(title.length<3||title.length>100||summary.length>2000||termSummary.length>500||!["publishing","development","co_development","other"].includes(agreementType)||rightsModel.length>80||!validDoc)
+   return json({error:"Revisa los datos del registro de acuerdo."},400,headers);
+  const application=await env.DB.prepare("SELECT id FROM joynexa_publishing_applications WHERE id=? AND status='accepted'").bind(applicationId).first();
+  if(!application) return json({error:"La solicitud debe estar aceptada internamente antes de registrar un borrador de acuerdo."},409,headers);
+  const id=randomId(16);
+  await env.DB.prepare("INSERT INTO joynexa_publishing_agreements (id,application_id,title,agreement_type,summary,rights_model,term_summary,document_url,status,created_by) VALUES (?,?,?,?,?,?,?,?, 'draft',?)")
+   .bind(id,applicationId,title,agreementType,summary,rightsModel,termSummary,documentUrl||null,user.username).run();
+  return json({ok:true,id,status:"draft",message:"Registro de borrador creado. No es una firma ni un contrato legal ejecutado."},201,headers);
+ }
  if(path==="/api/submit-game"&&request.method==="POST") {
   const user=await currentUser(request,env); if(!user) return json({error:"Inicia sesión para enviar un juego."},401,headers);
   const body=await request.json().catch(()=>null);
