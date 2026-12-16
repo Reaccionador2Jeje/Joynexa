@@ -4,3 +4,21 @@
 @media(max-width:390px){.play-header nav{gap:8px}.play-header nav a{font-size:9px}.game-grid{grid-template-columns:1fr}.game-cover{height:170px}.hero-stats{gap:12px}.hero-stats small{font-size:7px}.card-actions button,.card-actions a{font-size:9px}}
 
 .store-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px;padding:7px;border:1px solid #ffffff18;background:#101326;border-radius:12px;width:max-content;max-width:100%}.store-tab{border:0;border-radius:8px;padding:11px 16px;background:transparent;color:#9da4bd;font-size:11px;font-weight:700;cursor:pointer}.store-tab.selected,.store-tab:hover{background:#8d7aff30;color:#e8e2ff}.download-button{display:inline-flex;align-items:center;justify-content:center}.library-note{width:min(1120px,90%);margin:-45px auto 75px;padding:22px 25px;border:1px solid #ffffff18;border-radius:13px;background:#111426}.library-note b{font:700 16px "Space Grotesk",sans-serif}.library-note p{font-size:11px;line-height:1.7;color:#9da4bd;margin:8px 0 0}.game-developer{line-height:1.6}@media(max-width:850px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.play-header nav{gap:12px}.store-tabs{width:100%}.store-tab{flex:1;padding:10px 7px}}@media(max-width:560px){.game-grid{grid-template-columns:1fr}.play-header{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 5%}.play-header nav{order:3;width:100%;justify-content:space-between}.header-account{margin-left:auto}.play-hero{grid-template-columns:1fr;padding-top:45px}.hero-art{height:250px}.hero-stats{gap:18px}.store-tab{font-size:9px}.library-note{margin-top:-35px}}
+
+
+/* Open-source catalog identity */
+.open-source-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 6px 9px;
+  border: 1px solid rgba(100, 220, 170, .28);
+  border-radius: 999px;
+  color: #8ee6bc;
+  background: rgba(42, 150, 105, .12);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .045em;
+  line-height: 1.35;
+}
