@@ -38,3 +38,26 @@ Do not set `embed_url` to an arbitrary user-provided URL. Keep external-only as 
 ## Database migration
 
 Apply `migrations/0007_joynexa_play_xp.sql` after the earlier migrations. It adds embed metadata, play sessions, and the XP ledger. It does not change account identities or existing achievement records.
+
+
+## Joynexa Web Runtime v0.1
+
+The runtime registry separates game metadata from browser execution. Approved games can expose a runtime through `GET /api/runtime/:slug`.
+
+The response is versioned and contains:
+- `engine`: `joynexa-web-runtime`
+- `version`: `0.1.0`
+- `kind`: `iframe`, `emscripten`, `webgl`, or `html5` (only `iframe` is currently enabled)
+- `provider`, `entryUrl`, and `origin`
+- declared capabilities such as fullscreen and gamepad
+
+The API only returns approved games and validates that the entry URL uses HTTPS and exactly matches the configured origin. The player validates the returned origin again before navigation. The iframe remains sandboxed and receives no Joynexa session cookie or private API key.
+
+### Adapter status
+
+- **Sandboxed iframe adapter:** implemented in v0.1; loads curated external browser builds.
+- **Direct Emscripten adapter:** planned; requires a reviewed package manifest and same-origin or explicitly trusted asset hosting.
+- **WebGL / HTML5 adapters:** planned; use the browser package contract when implemented.
+- **Native desktop execution:** not supported in a browser. Desktop downloads remain separate.
+
+This registry does not mirror or execute arbitrary user-supplied URLs. A provider can still deny iframe embedding, in which case the original-site link is the fallback.
