@@ -61,3 +61,16 @@ The API only returns approved games and validates that the entry URL uses HTTPS 
 - **Native desktop execution:** not supported in a browser. Desktop downloads remain separate.
 
 This registry does not mirror or execute arbitrary user-supplied URLs. A provider can still deny iframe embedding, in which case the original-site link is the fallback.
+
+
+## Curated runtime catalog
+
+The WebAssembly catalog now includes these verified browser ports:
+- SuperTux — platform adventure.
+- Neverball — 3D physics puzzle.
+- Speed Dreams — motorsport simulation.
+- Simutrans — transport and logistics simulation.
+- OpenTTD — transport management simulation.
+- Luanti with Minetest Game — peaceful voxel sandbox.
+
+Joynexa links each entry to its upstream source and identifies the relevant project license. The runtime currently embeds the provider's browser build; it does not download or execute native desktop installers.
