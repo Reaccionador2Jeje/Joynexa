@@ -40,3 +40,8 @@
   letter-spacing: .045em;
   line-height: 1.35;
 }
+
+
+/* Clear in-player guidance for externally hosted WASM builds */
+#player-status { max-width: 70ch; }
+#game-frame { background: #080b16; }
