@@ -98,6 +98,27 @@ async function handle(request,env) {
   const result=await env.DB.prepare("SELECT id,slug,title,description,category,launch_url,thumbnail_url,developer_name,publisher_name,publishing_application_id,catalog_tier,embed_url,embed_enabled,delivery_mode,platform,download_url,release_version,file_size_bytes,price_cents,screenshots_json,system_requirements_json,age_rating,updated_at,source_url,license_id,project_homepage,browser_runtime FROM games WHERE status='approved' AND lower(category) NOT IN ('shooter','fighting') AND NOT (lower(title || ' ' || description) LIKE '%weapon%' OR lower(title || ' ' || description) LIKE '%firearm%' OR lower(title || ' ' || description) LIKE '%sniper%' OR lower(title || ' ' || description) LIKE '%rifle%' OR lower(title || ' ' || description) LIKE '%pistol%' OR lower(title || ' ' || description) LIKE '%knife%' OR lower(title || ' ' || description) LIKE '%mafia%' OR lower(title || ' ' || description) LIKE '%combat%' OR lower(title || ' ' || description) LIKE '%shoot%') ORDER BY CASE catalog_tier WHEN 'featured' THEN 0 ELSE 1 END,created_at DESC LIMIT 3000").all();
   return json({games:result.results||[]},200,headers);
  }
+
+ if(/^\/api\/runtime\/[a-z0-9-]{1,80}$/i.test(path)&&request.method==="GET") {
+  const slug=path.split("/")[3];
+  const game=await env.DB.prepare(
+   "SELECT slug,title,runtime_kind,runtime_provider,runtime_entry_url,runtime_origin,runtime_config_json,browser_runtime FROM games WHERE slug=? AND status='approved' LIMIT 1"
+  ).bind(slug).first();
+  if(!game||game.runtime_kind==="none"||!game.runtime_entry_url) return json({error:"Este juego todavía no tiene un runtime de navegador configurado."},404,headers);
+  let entry;
+  try { entry=new URL(game.runtime_entry_url); }
+  catch { return json({error:"La URL del runtime no es válida."},422,headers); }
+  if(entry.protocol!=="https:"||entry.origin!==game.runtime_origin) return json({error:"El runtime no supera la validación de origen seguro."},422,headers);
+  let config={};
+  try { config=JSON.parse(game.runtime_config_json||"{}"); }
+  catch { return json({error:"La configuración del runtime está dañada."},422,headers); }
+  return json({
+   runtime:{engine:"joynexa-web-runtime",version:"0.1.0",kind:game.runtime_kind,provider:game.runtime_provider,
+    entryUrl:entry.href,origin:entry.origin,game:{slug:game.slug,title:game.title},browserRuntime:game.browser_runtime,
+    capabilities:{fullscreen:config.fullscreen===true,gamepad:config.gamepad===true},adapter:config.adapter||"sandboxed-iframe"}
+  },200,{...headers,"cache-control":"public, max-age=60"});
+ }
+
  if(path==="/api/register"&&request.method==="POST") {
   const body=await request.json().catch(()=>null),username=String(body?.username||"").trim(),password=String(body?.password||"");
   if(!USERNAME_RE.test(username)) return json({error:"El usuario debe tener 3-20 caracteres: letras, números o _."},400,headers);
