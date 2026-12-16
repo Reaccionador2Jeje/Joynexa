@@ -22,3 +22,21 @@
   letter-spacing: .045em;
   line-height: 1.35;
 }
+
+
+/* Browser-playable desktop applications */
+.browser-ready-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin: 8px 6px 0 0;
+  padding: 6px 9px;
+  border: 1px solid rgba(108, 225, 228, .34);
+  border-radius: 999px;
+  color: #8de8ed;
+  background: rgba(45, 155, 170, .13);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .045em;
+  line-height: 1.35;
+}
