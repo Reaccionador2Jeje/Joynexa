@@ -31,14 +31,14 @@ jobs:
         run: cmake --build console/build --parallel 2
       - name: Package binary
         run: |
-          mkdir -p dist/joynexa-console-0.1.0-linux-x86_64
-          install -m 0755 console/build/joynexa-home dist/joynexa-console-0.1.0-linux-x86_64/
-          cp console/README.md dist/joynexa-console-0.1.0-linux-x86_64/
-          tar -C dist -czf joynexa-console-0.1.0-linux-x86_64.tar.gz joynexa-console-0.1.0-linux-x86_64
+          mkdir -p dist/joynexa-console-0.2.0-linux-x86_64
+          install -m 0755 console/build/joynexa-home dist/joynexa-console-0.2.0-linux-x86_64/
+          cp console/README.md dist/joynexa-console-0.2.0-linux-x86_64/
+          tar -C dist -czf joynexa-console-0.2.0-linux-x86_64.tar.gz joynexa-console-0.2.0-linux-x86_64
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: joynexa-console-0.1.0-linux-x86_64
-          path: joynexa-console-0.1.0-linux-x86_64.tar.gz
+          name: joynexa-console-0.2.0-linux-x86_64
+          path: joynexa-console-0.2.0-linux-x86_64.tar.gz
           if-no-files-found: error
           retention-days: 30
