@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <csignal>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -285,9 +286,10 @@ class App {
   text("N / X: agregar   ENTER / A: iniciar   DELETE / Y: quitar   ESC / B: volver",55,190,small,{170,181,199,255});
   if(games.empty()){text("Todavia no hay juegos. Pulsa N para registrar una aplicacion Linux.",55,260,small);return;}
   int y=245;
-  for(int i=0;i<static_cast<int>(games.size())&&i<8;i++) {
-   int idx=i;
-   SDL_Rect r{48,y+i*48,static_cast<int>(std::min(1050,BASE_W-100)),40};
+  int start=std::max(0,librarySelected-7);
+  for(int row=0;row<8&&start+row<static_cast<int>(games.size());row++) {
+   int idx=start+row;
+   SDL_Rect r{48,y+row*48,static_cast<int>(std::min(1050,BASE_W-100)),40};
    if(idx==librarySelected)rect(r,{43,67,99,255});
    text(games[idx].name,65,r.y+8,small);
    text(games[idx].executable,360,r.y+8,small,{155,174,201,255});
@@ -330,6 +332,9 @@ class App {
 public:
  bool init() {
   loadPreferences();detectSession();
+#if defined(__linux__)
+  std::signal(SIGCHLD,SIG_IGN);
+#endif
   if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMECONTROLLER|SDL_INIT_EVENTS)!=0){std::cerr<<SDL_GetError()<<'\n';return false;}
   if(TTF_Init()!=0){std::cerr<<TTF_GetError()<<'\n';return false;}
   win=SDL_CreateWindow("Joynexa Console",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,prefs.windowWidth,prefs.windowHeight,SDL_WINDOW_RESIZABLE|(prefs.fullscreen?SDL_WINDOW_FULLSCREEN_DESKTOP:0));
