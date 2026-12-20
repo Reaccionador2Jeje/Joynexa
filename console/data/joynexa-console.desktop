@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Joynexa Console
+Comment=Hybrid gaming shell for Linux PCs and TVs
+Exec=joynexa-home
+Icon=applications-games
+Terminal=false
+Type=Application
+Categories=Game;System;
