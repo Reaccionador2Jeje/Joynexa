@@ -1,4 +1,4 @@
-# Joynexa Console 0.2.0
+# Joynexa Console 0.3.0
 
 Lightweight hybrid Linux gaming shell for older PCs and television displays.
 
@@ -14,32 +14,49 @@ cmake --build console/build --parallel
 
 Or from `console/`: `make`, then `make run`.
 
+## Install the Debian package
+
+Download the `joynexa-console-0.3.0-...`.deb artifact from the GitHub Actions run, then:
+
+```bash
+sudo apt install ./joynexa-console-0.3.0-*.deb
+```
+
 ## Controls
 
 - Arrow keys or controller D-pad: navigate
-- Enter / controller A: select
+- Enter / controller A: select or launch the selected library entry
 - Escape / controller B: back or exit
 - F11: toggle fullscreen
 - Q: exit to Linux desktop
 - F1: About panel
-- In Settings: Left/Right or +/- changes UI scale; F toggles fullscreen; T toggles TV mode; S saves preferences
-- Terminal tile: launches the first available terminal emulator
+- Library: N / controller X adds an entry; Delete / controller Y removes the selected entry
+- Add-entry form: type into the selected field; Tab / Enter moves between fields; Enter on the last field saves
+- Settings: Left/Right or +/- changes UI scale; F toggles fullscreen; T toggles TV mode; S saves preferences
 
-SDL2 GameController-compatible USB/Bluetooth controllers are detected on startup and while the app is running. Disconnects are tracked and removed from the active controller list.
+## Local game library
 
-## 0.2.0 features
+Entries are stored per user in `$XDG_DATA_HOME/joynexa/library.db`, falling back to `~/.local/share/joynexa/library.db`. The database uses quoted text fields and is created automatically.
 
-- Persistent preferences in `$XDG_CONFIG_HOME/joynexa/console.conf` (or `~/.config/joynexa/console.conf`)
-- Fullscreen preference restored at startup
-- Resizable window and remembered dimensions
-- UI scale preference (80–130%)
-- TV mode preference; can also be forced with `JOYNEXA_TV_MODE=1`
-- Desktop session detection using XDG and display-session environment variables
-- Controller hotplug tracking and settings shortcuts
+To add a game, press N in Library and provide:
+1. A display name.
+2. An absolute path to an existing executable.
+3. Optional command-line arguments.
 
-## Current scope and limitations
+The launcher executes the selected file directly with `execv`; it does not pass commands through a shell. Arguments support simple single/double-quoted groups. The executable must be a regular file and have execute permission. Joynexa does not download games or bypass their licenses.
 
-This is a real SDL2 application. Library and Store are navigable screens, but game discovery, metadata, installation, accounts and storefront integration are not implemented yet. Settings currently persist locally; UI scale is applied to font sizing at startup, so restart the application after changing it for the full effect. The Desktop tile exits the shell to the session that launched it; it does not switch or manage login sessions. The project does not bundle games or bypass their licensing.
+## 0.3.0 features
+
+- Persistent local library with add, list, launch and remove operations
+- Per-user data storage using XDG directory conventions
+- Direct Linux process launch without shell interpolation
+- Persistent display preferences, fullscreen, TV mode and UI scale
+- Desktop-session detection and controller hotplug handling
+- CI builds both an x86_64 binary archive and a Debian package
+
+## Current limitations
+
+Library entries are manually registered; automatic Steam/Lutris discovery, artwork, metadata, launch history, gamepad remapping, store services and cloud accounts are not implemented. The UI scale is applied when the application starts, so restart after changing it. The Desktop tile exits Joynexa Console to the session that launched it; it does not manage login sessions.
 
 ## Hardware target
 
