@@ -1,0 +1,44 @@
+name: Joynexa Console CI
+
+on:
+  push:
+    paths:
+      - "console/**"
+      - ".github/workflows/joynexa-console-build.yml"
+  pull_request:
+    paths:
+      - "console/**"
+      - ".github/workflows/joynexa-console-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Debian-compatible Linux build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config libsdl2-dev libsdl2-ttf-dev fonts-dejavu-core
+      - name: Configure
+        run: cmake -S console -B console/build -DCMAKE_BUILD_TYPE=Release
+      - name: Compile
+        run: cmake --build console/build --parallel 2
+      - name: Package binary
+        run: |
+          mkdir -p dist/joynexa-console-0.1.0-linux-x86_64
+          install -m 0755 console/build/joynexa-home dist/joynexa-console-0.1.0-linux-x86_64/
+          cp console/README.md dist/joynexa-console-0.1.0-linux-x86_64/
+          tar -C dist -czf joynexa-console-0.1.0-linux-x86_64.tar.gz joynexa-console-0.1.0-linux-x86_64
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: joynexa-console-0.1.0-linux-x86_64
+          path: joynexa-console-0.1.0-linux-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 30
