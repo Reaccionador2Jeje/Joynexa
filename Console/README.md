@@ -47,6 +47,22 @@ See [PLATFORMS.md](PLATFORMS.md) for the shared host message contract and platfo
 - Minimizes the dashboard while a game runs and restores it when that process exits.
 - Browser Gamepad API and keyboard navigation remain available.
 
+## Open-source game catalogue (50 entries)
+
+The **Discover 50** tab loads the curated catalogue from `GET /api/library/games` and falls back to `catalog-data.js` when the Worker is not reachable. Search, genre and platform filters run in the dashboard. Each entry links to its upstream project and source repository; Joynexa does not mirror game binaries.
+
+When running the dashboard outside the deployed Joynexa origin, set `window.JOYNEXA_API_BASE` in `config.js` to the public Worker origin. The offline catalogue still works without it.
+
+The catalogue is metadata, not an installer. Use upstream release instructions and verify the exact code, asset and data licenses for the selected release. Native host launch still requires registering a locally installed executable. Windows compatibility layers such as Wine/Proton are not automatically configured by this catalogue.
+
+Validate catalogue metadata with:
+
+```bash
+node scripts/validate-game-catalog.mjs
+```
+
+See [the game library API and distribution policy](../docs/GAME_LIBRARY.md).
+
 ## Next engineering steps
 1. Add per-game controller overrides and richer device detection.
 2. Add optional startup integration only after the native host is stable.
