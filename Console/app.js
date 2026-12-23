@@ -55,7 +55,7 @@
     }
   }
   let nativeGames = [];
-  const views = ["home", "library", "settings"];
+  const views = ["home", "library", "discover", "settings"];
   let activeView = "home";
   let focusedIndex = 0;
   let lastPadButtons = [];
