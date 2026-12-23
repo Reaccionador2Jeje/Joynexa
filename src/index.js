@@ -112,7 +112,7 @@ async function handle(request,env) {
   );
   return json({catalogVersion:"2026.12.22",total:games.length,games},200,{...headers,"cache-control":"public, max-age=300"});
  }
- const libraryGameMatch=path.match(/^\\/api\\/library\\/games\\/([a-z0-9-]{1,80})$/i);
+ const libraryGameMatch=path.match(/^\/api\/library\/games\/([a-z0-9-]{1,80})$/i);
  if(libraryGameMatch&&request.method==="GET") {
   const game=GAME_CATALOG.find(item=>item.slug===libraryGameMatch[1]);
   return game?json({game},200,{...headers,"cache-control":"public, max-age=300"}):json({error:"Juego no encontrado."},404,headers);
