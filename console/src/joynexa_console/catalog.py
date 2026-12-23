@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Iterable
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "games.json"
-LEVELS = {"legacy": 0, "standard": 1, "advanced": 2}
+LEVELS = {"legacy": 0, "standard": 1, "advanced": 2, "unknown": -1}
 
 @dataclass(frozen=True)
 class Game:
@@ -29,7 +29,7 @@ class Game:
         missing = [key for key in required if not item.get(key)]
         if missing:
             raise ValueError(f"Game entry missing fields: {', '.join(missing)}")
-        if item["minimum_profile"] not in LEVELS:
+        if item["minimum_profile"] not in LEVELS or item["minimum_profile"] == "unknown":
             raise ValueError(f"Invalid profile for {item['id']}")
         if not item["id"].replace("-", "").isalnum():
             raise ValueError(f"Invalid game id: {item['id']}")
@@ -48,8 +48,10 @@ def load_catalog(path: Path | str = DATA) -> list[Game]:
 def compatible(games: Iterable[Game], profile: str) -> list[Game]:
     if profile not in LEVELS:
         raise ValueError(f"Unknown profile: {profile}")
-    return [game for game in games
-            if LEVELS[game.minimum_profile] <= LEVELS[profile]]
+    # Unknown hardware gets the safe, broad catalogue instead of an empty screen.
+    if profile == "unknown":
+        return list(games)
+    return [game for game in games if LEVELS[game.minimum_profile] <= LEVELS[profile]]
 
 def find_game(games: Iterable[Game], game_id: str) -> Game:
     for game in games:
