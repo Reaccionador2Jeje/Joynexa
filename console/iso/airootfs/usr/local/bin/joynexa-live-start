@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ ! -t 0 ]]; then
+  echo "Joynexa live session requires an interactive terminal."
+  exit 1
+fi
+echo
+echo "Joynexa Console live environment"
+echo "Hardware summary:"
+joynexa-console hardware || true
+echo
+echo "1) Open Joynexa game library"
+echo "2) Open Arch Linux guided installer"
+echo "3) Open a shell"
+read -r -p "Choose [1-3]: " choice
+case "$choice" in
+  1) exec joynexa-console ui ;;
+  2) exec archinstall ;;
+  3) exec bash ;;
+  *) echo "No action selected." ;;
+esac
