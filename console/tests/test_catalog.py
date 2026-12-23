@@ -1,9 +1,9 @@
 from pathlib import Path
-from joynexa_console.catalog import load_catalog, compatible, find_game
+from joynexa_console.catalog import load_catalog, compatible
 from joynexa_console.hardware import detect_hardware, _memory_kib, _cpu_flags
 from joynexa_console.controllers import navigation_from_axis
 from joynexa_console.graphics import recommended_preset, get_preset
-from joynexa_console.library import installed_steam_titles
+from joynexa_console.library import installed_steam_titles, installed_steam_apps
 
 DATA = Path(__file__).parents[1] / "data" / "games.json"
 
@@ -53,4 +53,18 @@ def test_graphics_presets():
 
 def test_missing_steam_library_is_empty(monkeypatch, tmp_path):
     monkeypatch.setattr("joynexa_console.library.STEAM_DIRS", (tmp_path / "missing",))
+    monkeypatch.setattr("joynexa_console.library.steam_library_roots", lambda: [])
     assert installed_steam_titles() == []
+    assert installed_steam_apps() == []
+
+def test_steam_manifest_parsing(monkeypatch, tmp_path):
+    root = tmp_path / "steamapps"
+    root.mkdir()
+    (root / "appmanifest_570.acf").write_text(
+        '"AppState" {\n"appid" "570"\n"name" "Dota 2"\n"installdir" "dota 2"\n}'
+    )
+    monkeypatch.setattr("joynexa_console.library.steam_library_roots", lambda: [root])
+    apps = installed_steam_apps()
+    assert len(apps) == 1
+    assert apps[0].app_id == "570"
+    assert apps[0].title == "Dota 2"
