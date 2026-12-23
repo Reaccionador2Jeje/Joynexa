@@ -1,0 +1,37 @@
+# Base live environment
+base
+linux
+linux-firmware
+mkinitcpio
+archinstall
+archiso
+sudo
+git
+python
+python-pip
+python-setuptools
+pygame
+# Desktop / display and input
+xorg-server
+xorg-xinit
+xf86-video-vesa
+mesa
+libglvnd
+vulkan-icd-loader
+# Network and diagnostics
+networkmanager
+iwd
+ iw
+pciutils
+usbutils
+dmidecode
+smartmontools
+# Audio and gamepad support
+pipewire
+pipewire-alsa
+pipewire-pulse
+alsa-utils
+game-devices-udev
+# Fonts and basic tools
+ttf-dejavu
+nano
