@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install ISO build dependencies
-        run: pacman -Syu --noconfirm archiso
+        run: pacman -Syu --noconfirm archiso git
       - name: Build Joynexa live ISO
         run: |
           mkdir -p /workspace/out /workspace/work
