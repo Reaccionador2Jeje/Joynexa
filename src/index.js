@@ -1,3 +1,4 @@
+import { GAME_CATALOG } from "./game-catalog.js";
 const SESSION_SECONDS = 1209600;
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const ID_RE = /^[a-f0-9]{32}$/;
@@ -93,6 +94,28 @@ async function handle(request,env) {
    } catch { accounts="unreachable"; }
   }
   return json({ok:true,service:"joynexa-api",version:"0.3.0-alpha",accountsBackend:accounts},200,headers);
+ }
+ // Joynexa Console game library: metadata only; binaries stay with upstream publishers.
+ if(path==="/api/library/manifest"&&request.method==="GET") {
+  return json({schemaVersion:1,catalogVersion:"2026.12.22",count:GAME_CATALOG.length,source:"Joynexa curated upstream catalogue",gamesUrl:"/api/library/games"},200,{...headers,"cache-control":"public, max-age=300"});
+ }
+ if(path==="/api/library/games"&&request.method==="GET") {
+  const query=(url.searchParams.get("q")||"").trim().toLowerCase();
+  const genre=(url.searchParams.get("genre")||"").trim().toLowerCase();
+  const platform=(url.searchParams.get("platform")||"").trim().toLowerCase();
+  const compatibility=(url.searchParams.get("compatibility")||"").trim().toLowerCase();
+  const games=GAME_CATALOG.filter(game=>
+   (!query||[game.title,game.description,game.genre,game.slug].join(" ").toLowerCase().includes(query))&&
+   (!genre||game.genre.toLowerCase()===genre)&&
+   (!platform||game.platforms.some(item=>item.toLowerCase()===platform))&&
+   (!compatibility||game.compatibility.toLowerCase()===compatibility)
+  );
+  return json({catalogVersion:"2026.12.22",total:games.length,games},200,{...headers,"cache-control":"public, max-age=300"});
+ }
+ const libraryGameMatch=path.match(/^\/api\/library\/games\/([a-z0-9-]{1,80})$/i);
+ if(libraryGameMatch&&request.method==="GET") {
+  const game=GAME_CATALOG.find(item=>item.slug===libraryGameMatch[1]);
+  return game?json({game},200,{...headers,"cache-control":"public, max-age=300"}):json({error:"Juego no encontrado."},404,headers);
  }
  if(path==="/api/games"&&request.method==="GET") {
   const result=await env.DB.prepare("SELECT id,slug,title,description,category,launch_url,thumbnail_url,developer_name,catalog_tier,embed_url,embed_enabled FROM games WHERE status='approved' AND lower(category) NOT IN ('shooter','fighting') AND NOT (lower(title || ' ' || description) LIKE '%weapon%' OR lower(title || ' ' || description) LIKE '%firearm%' OR lower(title || ' ' || description) LIKE '%sniper%' OR lower(title || ' ' || description) LIKE '%rifle%' OR lower(title || ' ' || description) LIKE '%pistol%' OR lower(title || ' ' || description) LIKE '%knife%' OR lower(title || ' ' || description) LIKE '%mafia%' OR lower(title || ' ' || description) LIKE '%combat%' OR lower(title || ' ' || description) LIKE '%shoot%') ORDER BY CASE catalog_tier WHEN 'featured' THEN 0 ELSE 1 END,created_at DESC LIMIT 3000").all();

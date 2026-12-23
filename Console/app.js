@@ -55,7 +55,7 @@
     }
   }
   let nativeGames = [];
-  const views = ["home", "library", "settings"];
+  const views = ["home", "library", "discover", "settings"];
   let activeView = "home";
   let focusedIndex = 0;
   let lastPadButtons = [];
@@ -296,4 +296,95 @@
   updateClock();
   setInterval(updateClock, 30000);
   requestAnimationFrame(pollGamepads);
+
+  let catalogueGames = [];
+  function safeExternalLink(url) {
+    try { const parsed = new URL(url); return ["https:","http:"].includes(parsed.protocol) ? parsed.href : null; }
+    catch { return null; }
+  }
+  function renderCatalogue() {
+    const grid = $("#catalog-grid");
+    if (!grid) return;
+    const query = ($("#catalog-search").value || "").trim().toLowerCase();
+    const genre = $("#catalog-genre").value;
+    const platform = $("#catalog-mode").value;
+    const filtered = catalogueGames.filter(game =>
+      (!query || [game.title,game.description,game.genre].join(" ").toLowerCase().includes(query)) &&
+      (!genre || game.genre === genre) &&
+      (!platform || game.platforms.includes(platform))
+    );
+    $("#catalog-status").textContent = filtered.length + " of " + catalogueGames.length + " games";
+    grid.replaceChildren();
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "No games match these filters.";
+      grid.append(empty);
+      return;
+    }
+    filtered.forEach(game => {
+      const card = document.createElement("article");
+      card.className = "game-card catalog-card";
+      const top = document.createElement("div");
+      top.className = "catalog-top";
+      const genreLabel = document.createElement("span");
+      genreLabel.className = "catalog-genre";
+      genreLabel.textContent = game.genre;
+      const platforms = document.createElement("small");
+      platforms.textContent = game.platforms.join(" · ");
+      top.append(genreLabel,platforms);
+      const title = document.createElement("strong");
+      title.textContent = game.title;
+      const description = document.createElement("p");
+      description.textContent = game.description;
+      const license = document.createElement("small");
+      license.className = "catalog-license";
+      license.textContent = "License: " + game.license;
+      const actions = document.createElement("div");
+      actions.className = "catalog-actions";
+      const website = safeExternalLink(game.websiteUrl);
+      const source = safeExternalLink(game.sourceUrl);
+      if (website) {
+        const link = document.createElement("a");
+        link.href = website; link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.textContent = "Official website ↗";
+        actions.append(link);
+      }
+      if (source && source !== website) {
+        const link = document.createElement("a");
+        link.href = source; link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.textContent = "Source code ↗";
+        actions.append(link);
+      }
+      card.append(top,title,description,license,actions);
+      grid.append(card);
+    });
+  }
+  async function loadCatalogue() {
+    const status = $("#catalog-status");
+    try {
+      const base = (window.JOYNEXA_API_BASE || "").replace(/\/$/,"");
+      const endpoint = (base || (location.protocol === "http:" || location.protocol === "https:" ? location.origin : "")) + "/api/library/games";
+      if (!endpoint.startsWith("http")) throw new Error("No Worker endpoint configured for local mode.");
+      const response = await fetch(endpoint,{headers:{accept:"application/json"},credentials:"omit"});
+      if (!response.ok) throw new Error("Worker returned " + response.status);
+      const data = await response.json();
+      if (!Array.isArray(data.games)) throw new Error("Invalid catalogue response.");
+      catalogueGames = data.games;
+      status.textContent = "Connected to Joynexa Worker";
+    } catch {
+      catalogueGames = Array.isArray(window.JOYNEXA_LOCAL_CATALOG) ? window.JOYNEXA_LOCAL_CATALOG : [];
+      status.textContent = catalogueGames.length ? "Offline catalogue · configure Worker URL for live updates" : "Catalogue unavailable";
+    }
+    const genres = [...new Set(catalogueGames.map(game=>game.genre))].sort();
+    const select = $("#catalog-genre");
+    select.replaceChildren(new Option("All genres",""));
+    genres.forEach(value=>select.add(new Option(value,value)));
+    renderCatalogue();
+  }
+  $("#catalog-search").addEventListener("input",renderCatalogue);
+  $("#catalog-genre").addEventListener("change",renderCatalogue);
+  $("#catalog-mode").addEventListener("change",renderCatalogue);
+  loadCatalogue();
+
 })();

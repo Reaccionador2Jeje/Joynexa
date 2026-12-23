@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#090d18">
   <title>Joynexa Console</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="library.css">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -21,7 +22,8 @@
     </section>
     <nav class="tabs" aria-label="Main navigation">
       <button class="tab active" data-view="home">Home</button>
-      <button class="tab" data-view="library">Game library</button>
+      <button class="tab" data-view="library">My games</button>
+      <button class="tab" data-view="discover">Discover 50</button>
       <button class="tab" data-view="settings">Settings</button>
     </nav>
     <section id="home-view" class="view active" aria-label="Home">
@@ -41,6 +43,12 @@
       <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Game library</h2></div><button class="secondary" data-action="add-game">＋ Add a game</button></div>
       <div id="game-grid" class="game-grid"></div>
       <p class="footnote" id="library-footnote">The native host can register and launch applications selected by you.</p>
+    </section>
+    <section id="discover-view" class="view" aria-label="Discover games" hidden>
+      <div class="section-heading"><div><p class="eyebrow">OPEN SOURCE COLLECTION</p><h2>Discover games</h2></div><span class="muted" id="catalog-status">Loading catalogue…</span></div>
+      <div class="catalog-tools"><label class="sr-only" for="catalog-search">Search games</label><input id="catalog-search" type="search" placeholder="Search 50 games…" autocomplete="off"><select id="catalog-genre" aria-label="Filter by genre"><option value="">All genres</option></select><select id="catalog-mode" aria-label="Filter by platform"><option value="">All platforms</option><option value="Linux">Linux</option><option value="Windows">Windows</option></select></div>
+      <div id="catalog-grid" class="game-grid"></div>
+      <p class="footnote">Joynexa lists upstream projects. Game files are downloaded from their original publishers; licenses and required game data may vary by release.</p>
     </section>
     <section id="settings-view" class="view" aria-label="Settings" hidden>
       <div class="section-heading"><div><p class="eyebrow">PERSONALIZE YOUR SETUP</p><h2>Settings</h2></div></div>
@@ -67,6 +75,8 @@
     <footer><span>JOYNEXA CONSOLE <b>·</b> BUILT BY ATDEV</span><span>↑ ↓ Navigate <b>·</b> Enter Select <b>·</b> Esc Back</span></footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
+  <script src="config.js"></script>
+  <script src="catalog-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
