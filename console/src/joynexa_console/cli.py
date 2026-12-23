@@ -26,7 +26,7 @@ def main() -> int:
     if args.command == "list":
         for game in compatible(games, hw["profile"]):
             print(f"{game.id:18} {game.title} [{game.category}]")
-        print(f"Profile: {hw['profile']} (automatic estimate)")
+        print(f"Profile: {hw['profile']} (estimate, not a benchmark)")
         return 0
     if args.command == "info":
         game = find_game(games, args.game_id)
