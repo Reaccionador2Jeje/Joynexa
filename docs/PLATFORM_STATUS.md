@@ -10,6 +10,10 @@
 - GitHub Actions syntax validation workflow.
 - Workers Static Assets configuration serves the website and API from one origin.
 
+- Joynexa Console has a searchable 50-entry open-source game discovery catalogue with offline metadata fallback.
+- Cloudflare Worker exposes public, filtered game-library endpoints and a versioned manifest; it serves metadata only and does not execute or host game binaries.
+- A Node.js metadata validation script checks catalogue size, unique slugs, HTTPS upstream links and safe install metadata.
+
 ## Not production-ready
 - Account recovery, rate limiting, anti-abuse controls, legal/privacy review, age-appropriate consent and security testing are required before public registration.
 - There is no admin moderation dashboard yet; submissions cannot be approved from the public site.
