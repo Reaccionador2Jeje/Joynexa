@@ -1,4 +1,4 @@
-"""Simple controller-friendly full-screen game library."""
+"""Classic full-screen game library with keyboard navigation."""
 from __future__ import annotations
 from .catalog import compatible
 from .launcher import launch, LaunchError
@@ -17,7 +17,7 @@ def run_ui(games, hardware) -> int:
     small = pygame.font.Font(None, 23)
     items = compatible(games, hardware["profile"])
     selected = 0
-    message = "UP/DOWN select  ENTER launch  ESC quit"
+    message = "UP/DOWN select   ENTER launch   ESC quit"
     running = True
     while running:
         for event in pygame.event.get():
@@ -36,17 +36,18 @@ def run_ui(games, hardware) -> int:
                         message = f"Game exited with status {code}"
                     except LaunchError as exc:
                         message = str(exc)
-        screen.fill((20, 24, 31))
+        screen.fill((27, 30, 36))
         width, height = screen.get_size()
-        screen.blit(font.render("JOYNEXA CONSOLE", True, (235, 238, 242)), (48, 38))
-        screen.blit(small.render(f"{hardware['profile'].upper()}  |  {hardware['cpu']}  |  {hardware['ram_gib']} GiB RAM", True, (160, 174, 190)), (50, 82))
+        screen.blit(font.render("Joynexa Console", True, (239, 237, 229)), (48, 38))
+        summary = f"{hardware['profile'].upper()}  |  {hardware['cpu']}  |  {hardware['ram_gib']} GiB RAM"
+        screen.blit(small.render(summary[:110], True, (171, 177, 185)), (50, 82))
         y = 135
-        for index, game in enumerate(items[:12]):
-            color = (255, 205, 105) if index == selected else (220, 225, 232)
+        for index, game in enumerate(items[:max(1, min(14, (height - 210) // 43))]):
+            color = (231, 184, 104) if index == selected else (220, 222, 225)
             screen.blit(font.render(game.title, True, color), (65, y))
-            screen.blit(small.render(f"{game.category} · {game.genre}", True, (145, 158, 175)), (width // 2, y + 7))
-            y += 48
-        screen.blit(small.render(message[:120], True, (175, 190, 205)), (50, height - 48))
+            screen.blit(small.render(f"{game.category} · {game.genre}", True, (150, 157, 166)), (width // 2, y + 7))
+            y += 43
+        screen.blit(small.render(message[:130], True, (181, 188, 196)), (50, height - 48))
         pygame.display.flip()
         clock.tick(30)
     pygame.quit()
