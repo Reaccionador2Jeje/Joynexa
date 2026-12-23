@@ -1,6 +1,9 @@
 from pathlib import Path
 from joynexa_console.catalog import load_catalog, compatible, find_game
 from joynexa_console.hardware import detect_hardware, _memory_kib, _cpu_flags
+from joynexa_console.controllers import navigation_from_axis
+from joynexa_console.graphics import recommended_preset, get_preset
+from joynexa_console.library import installed_steam_titles
 
 DATA = Path(__file__).parents[1] / "data" / "games.json"
 
@@ -27,13 +30,27 @@ def test_hardware_detection_is_portable(tmp_path):
     proc = tmp_path / "proc"
     sysfs = tmp_path / "sys"
     proc.mkdir()
-    (proc / "cpuinfo").write_text("model name : Generic x86 CPU\nflags : sse2 avx\n")
-    (proc / "meminfo").write_text("MemTotal: 4194304 kB\n")
     device = sysfs / "class" / "drm" / "card0" / "device"
     device.mkdir(parents=True)
+    (proc / "cpuinfo").write_text("model name : Generic x86 CPU\nflags : sse2 avx\n")
+    (proc / "meminfo").write_text("MemTotal: 4194304 kB\n")
     (device / "vendor").write_text("0x8086")
     (device / "device").write_text("0x1234")
+    (device / "uevent").write_text("DRIVER=i915\n")
     result = detect_hardware(proc, sysfs)
     assert result["cpu"] == "Generic x86 CPU"
     assert result["profile"] == "legacy"
     assert result["gpus"][0]["vendor"] == "Intel"
+
+def test_controller_deadzone():
+    assert navigation_from_axis(-0.8) == -1
+    assert navigation_from_axis(0.0) == 0
+    assert navigation_from_axis(0.9) == 1
+
+def test_graphics_presets():
+    assert recommended_preset("legacy") == "low"
+    assert get_preset("balanced")["resolution"] == "1600x900"
+
+def test_missing_steam_library_is_empty(monkeypatch, tmp_path):
+    monkeypatch.setattr("joynexa_console.library.STEAM_DIRS", (tmp_path / "missing",))
+    assert installed_steam_titles() == []
