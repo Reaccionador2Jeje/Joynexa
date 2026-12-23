@@ -6,9 +6,9 @@ Joynexa Console es la edición Linux de Joynexa: una interfaz de videojuegos par
 
 La primera plataforma objetivo es **Linux x86_64**, desde portátiles y sobremesas antiguos hasta PCs gaming actuales. El ThinkPad Edge E430 es solo un equipo de prueba del perfil Legacy; no define la arquitectura ni limita los dispositivos compatibles.
 
-La detección de hardware es de mejor esfuerzo y recoge arquitectura, CPU, núcleos lógicos, memoria, identificadores PCI de GPU y controlador cuando Linux los expone. El perfil es una orientación conservadora, no un benchmark. La compatibilidad real también depende de drivers, APIs gráficas, resolución, temperatura y ajustes del juego.
+La detección de hardware recoge, cuando Linux lo expone, arquitectura, CPU, núcleos lógicos, memoria, identificadores PCI de GPU y controlador. El perfil es una orientación conservadora, no un benchmark. La compatibilidad real también depende de drivers, APIs gráficas, resolución, temperatura y ajustes del juego.
 
-## Perfiles de experiencia
+## Perfiles
 
 - **Legacy**: equipos con poca memoria o CPU limitada; prioriza juegos 2D y 3D ligero.
 - **Standard**: PCs de uso general con memoria y CPU más capaces.
@@ -39,20 +39,20 @@ La interfaz gráfica usa Pygame opcional; el catálogo y CLI funcionan sin Pygam
 
 ## ISO live de desarrollo
 
-El perfil de Archiso de `iso/` construye una ISO live x86_64 mínima con herramientas de diagnóstico, red, instalador oficial guiado de Arch y el paquete de Joynexa Console. La ISO no contiene una colección de juegos; estos se instalan después de forma explícita.
+El perfil usa la configuración oficial mantenida por Archiso como base y añade los componentes de Joynexa, para conservar los cargadores BIOS/UEFI y la estructura estándar del entorno live. La imagen inicial apunta a x86_64; no pretende cubrir ARM64 todavía.
 
-Para construirla en un entorno Arch Linux:
+En Arch Linux:
 
 ```bash
 sudo pacman -S archiso
-sudo mkarchiso -v -w /var/tmp/joynexa-work -o ./out ./iso
+sudo bash console/iso/build.sh /var/tmp/joynexa-work ./out
 ```
 
-El instalador incluido abre `archinstall`, el instalador oficial interactivo. Revisa cuidadosamente discos, particiones y destino antes de confirmar cualquier cambio. Joynexa no formatea discos automáticamente.
+La ISO live ofrece la biblioteca Joynexa, diagnóstico de hardware, herramientas de red y el instalador oficial guiado `archinstall`. La ISO no incluye una colección de juegos. El instalador es interactivo: revisa cuidadosamente discos, particiones y destino antes de confirmar cualquier cambio. Joynexa no formatea discos automáticamente.
 
 ## Límites conocidos
 
-- La primera ISO está dirigida a x86_64; ARM64 y otras arquitecturas quedan fuera de esta imagen inicial.
-- Arranque UEFI y BIOS depende del firmware y del perfil Archiso.
+- x86_64 es la primera arquitectura de la ISO; ARM64 y otras arquitecturas quedan para una edición posterior.
+- Compatibilidad UEFI/BIOS depende del firmware del equipo y de los cargadores incluidos por Archiso.
 - Controladores propietarios, Secure Boot y GPUs híbridas pueden requerir pasos específicos.
 - No se garantiza que títulos 3D actuales funcionen en GPUs antiguas.
