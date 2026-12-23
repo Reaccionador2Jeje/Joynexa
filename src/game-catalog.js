@@ -15,9 +15,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "supertuxkart",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -38,9 +38,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "0ad",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -61,9 +61,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "luanti",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -84,9 +84,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "openra",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -107,9 +107,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "wesnoth",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -130,9 +130,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "hedgewars",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -153,9 +153,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "warzone2100",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -176,9 +176,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "freeciv",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -199,9 +199,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "freecol",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -222,9 +222,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "openttd",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -245,9 +245,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "flightgear",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -268,9 +268,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "xonotic",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -291,9 +291,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "redeclipse",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -314,9 +314,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "teeworlds",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -337,9 +337,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "veloren",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -360,9 +360,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "endless-sky",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -383,9 +383,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "mindustry",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -406,9 +406,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "cataclysm-dda",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -429,9 +429,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "unciv",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -452,9 +452,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "freeorion",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -475,9 +475,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "widelands",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -498,9 +498,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "unknown-horizons",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -521,9 +521,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "openarena",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -544,9 +544,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "sauerbraten",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -567,9 +567,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "torcs",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -590,9 +590,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "vdrift",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -613,9 +613,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "neverball",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -636,9 +636,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "neverball",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -659,9 +659,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "pingus",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -682,9 +682,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "frozen-bubble",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -705,9 +705,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "armagetronad",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -728,9 +728,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "freedoom",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -751,9 +751,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "opensurge",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -774,9 +774,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "opentyrian",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -797,9 +797,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "supertux",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -820,9 +820,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "chromium-bsu",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -843,9 +843,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "bomberclone",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -866,9 +866,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "lbreakout2",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -889,9 +889,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "enigma",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -912,9 +912,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "ksirk",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -935,9 +935,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "megaglest",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -958,9 +958,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "the-powder-toy",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -981,9 +981,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "simutrans",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -1004,9 +1004,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "openlierox",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -1027,9 +1027,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "extremetuxracer",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -1050,9 +1050,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "tuxfootball",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -1073,9 +1073,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "crawl",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -1096,9 +1096,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "flare",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -1119,32 +1119,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "openclonk",
-      "method": "native-package-or-upstream",
-      "automatic": false
-    },
-    "assets": "Upstream project assets; verify individual asset licenses",
-    "status": "curated",
-    "featured": false
-  },
-  {
-    "id": "jn-050",
-    "slug": "openmortal",
-    "title": "OpenMortal",
-    "genre": "Arcade",
-    "description": "Juego de lucha paródico de código abierto.",
-    "license": "GPL-2.0-or-later",
-    "websiteUrl": "https://openmortal.sourceforge.net/",
-    "sourceUrl": "https://sourceforge.net/projects/openmortal/",
-    "platforms": [
-      "Linux",
-      "Windows"
-    ],
-    "compatibility": "native",
-    "install": {
-      "linuxPackage": "openmortal",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
@@ -1165,9 +1142,9 @@ export const GAME_CATALOG = [
     ],
     "compatibility": "native",
     "install": {
-      "linuxPackage": "",
-      "method": "native-package-or-upstream",
-      "automatic": false
+      "method": "upstream-release",
+      "automatic": false,
+      "linuxPackage": null
     },
     "assets": "Upstream project assets; verify individual asset licenses",
     "status": "curated",
